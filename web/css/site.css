@@ -364,3 +364,7 @@ body { color: var(--ink); }
 .ca.soon code { color: #8f8f97; }
 .ca button, .ca a { height: calc(100% - 10px); font-size: inherit; }
 .ca button[hidden], .ca a[hidden] { display: none; }
+
+/* CA lives top-right, under the feature list, away from the robot */
+.ca { left: auto; right: calc(100vw - var(--c3) + 12px); bottom: auto; top: calc(var(--top) + var(--navh) + 20.6vh + 4 * clamp(22px, 1.9vw, 32px) + 3vh); }
+@media (max-width: 860px) { .ca { right: auto; left: 20px; top: calc(var(--top) + var(--navh) + 30vh); } }

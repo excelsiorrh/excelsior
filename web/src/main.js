@@ -178,6 +178,20 @@ new GLTFLoader().setDRACOLoader(draco).load("/models/robot.glb?v=2", (gltf) => {
   // the bezel's map doubles as its glow: emissive from the same gradient
   const bz = parts.Bezel; if (bz) { bz.material.emissiveMap = bz.material.map; bz.material.emissive = new THREE.Color("#fff"); bz.material.emissiveIntensity = .55; }
   if (parts.Screen) parts.Screen.position.z += 0.02;           // lift the glass off the shell face (no z-fighting)
+  // the Blender box pedestal is replaced by a slim round stage: glossy top, rainbow rim, soft glow on the floor
+  if (parts.Pedestal) parts.Pedestal.visible = false;
+  const stage = new THREE.Group(); stage.name = "Stage";
+  const disc = new THREE.Mesh(new THREE.CylinderGeometry(1.02, 1.08, .16, 96), new THREE.MeshPhysicalMaterial({ color: "#16151c", roughness: .28, metalness: .2, clearcoat: 1, clearcoatRoughness: .2 }));
+  disc.position.y = .29; disc.receiveShadow = true; stage.add(disc);
+  const rimTex = bezelTexture(); rimTex.wrapS = THREE.RepeatWrapping;
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(1.035, .022, 16, 160), new THREE.MeshBasicMaterial({ map: rimTex, toneMapped: false }));
+  rim.rotation.x = Math.PI / 2; rim.position.y = .37; stage.add(rim);
+  const gc = document.createElement("canvas"); gc.width = gc.height = 256; const gx = gc.getContext("2d");
+  const gg = gx.createRadialGradient(128, 128, 20, 128, 128, 128); gg.addColorStop(0, "rgba(122,92,255,.55)"); gg.addColorStop(.45, "rgba(60,180,255,.18)"); gg.addColorStop(1, "rgba(0,0,0,0)");
+  gx.fillStyle = gg; gx.fillRect(0, 0, 256, 256);
+  const glow = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 4.6), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(gc), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  glow.rotation.x = -Math.PI / 2; glow.position.y = .2; stage.add(glow);
+  root.add(stage); parts.Stage = stage; parts.Rim = rim;
   rig.add(root);
   document.body.classList.add("ready");
 });
@@ -428,6 +442,7 @@ function frame() {
   if (blinkT < 0 && t > nextBlink) blinkT = 0;
   if (blinkT >= 0) { blinkT += dt; face.blink = Math.sin(clamp(blinkT / .22, 0, 1) * Math.PI); if (blinkT > .22) { blinkT = -1; face.blink = 0; nextBlink = t + 2 + Math.random() * 3.5; } }
   drawFace(dt);
+  if (parts.Rim) parts.Rim.rotation.z = t * .25;
 
   renderer.render(scene, camera);
   requestAnimationFrame(frame);

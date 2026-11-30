@@ -79,8 +79,8 @@ body:not([data-s="0"]) { --top: 0px; } body:not([data-s="0"]) .announce { transf
 .feats li i { position: absolute; left: 38%; width: 3px; height: 3px; border-radius: 50%; background: #66666e; }
 .feats li.more { border-top: 0; color: #8b8b93; }
 .htitle { position: absolute; left: 24px; bottom: 4.6vh; }
-.kick { font: 400 12px var(--mono); letter-spacing: .06em; margin-bottom: 2.6vh; }
-.htitle h1 { font: 400 clamp(40px, 5.1vw, 74px)/1 var(--sans); letter-spacing: -.02em; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.kick { font: 400 12px var(--mono); letter-spacing: .06em; margin-bottom: 2.2vh; }
+.htitle h1 { font: 400 clamp(38px, min(5.1vw, 8.2vh), 74px)/1 var(--sans); letter-spacing: -.02em; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
 .w { position: relative; display: inline-block; padding: .06em .22em .12em .2em; }
 .w b { font-weight: 400; display: inline-block; }
 .w::before { content: ""; position: absolute; inset: 0; padding: 2px; border-radius: 3px 14px 3px 3px; background: var(--grad); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
@@ -103,7 +103,7 @@ body:not([data-s="0"]) { --top: 0px; } body:not([data-s="0"]) .announce { transf
 .track > div.act span { color: #f2f2f3; border-color: #d8d8dc; }
 .gtitle { position: absolute; left: 24px; bottom: 4.4vh; }
 .dd { font: 500 12px var(--mono); margin-bottom: 1.8vh; letter-spacing: .1em; }
-.gtitle h2 { font: 400 clamp(32px, 3.5vw, 50px)/1.12 var(--sans); letter-spacing: -.02em; display: flex; flex-direction: column; align-items: flex-start; }
+.gtitle h2 { font: 400 clamp(30px, min(3.5vw, 5.6vh), 50px)/1.12 var(--sans); letter-spacing: -.02em; display: flex; flex-direction: column; align-items: flex-start; }
 .gtitle .box { border: 1px solid var(--line2); border-radius: 2px 10px 2px 2px; padding: .04em .3em .06em .3em; margin-left: -.02em; }
 .gtitle span:last-child { padding-left: 0; }
 
@@ -115,17 +115,17 @@ body:not([data-s="0"]) { --top: 0px; } body:not([data-s="0"]) .announce { transf
 .av { width: 56px; height: 56px; display: grid; place-items: center; font: 500 13px var(--mono); font-style: normal; color: #ddd; background: linear-gradient(135deg, #3a3a42, #17171b); filter: grayscale(1); }
 .who b { font-weight: 400; font-size: 8px; color: #999; }
 .role { font: 400 10.5px var(--mono); letter-spacing: .05em; color: #8f8f97; padding-left: 2vw; }
-.rq { position: absolute; left: 24px; top: calc(var(--navh) + 16.6vh); width: 23vw; min-width: 280px; font: 400 clamp(20px, 2.15vw, 31px)/1.24 var(--sans); letter-spacing: -.01em; }
+.rq { position: absolute; left: 24px; top: calc(var(--navh) + 16.6vh); width: 23vw; min-width: 280px; font: 400 clamp(19px, min(2.15vw, 3.5vh), 31px)/1.24 var(--sans); letter-spacing: -.01em; }
 .try { position: absolute; left: 24px; top: calc(var(--navh) + 59vh); font: 400 12.5px var(--sans); color: #e3e3e7; border-left: 1px solid #aaa; padding-left: 18px; }
 .try a { text-decoration: underline; }
 .arrows { position: absolute; left: 24px; bottom: 9vh; display: flex; gap: 10px; }
 .arrows button { width: 42px; height: 26px; }
 .arrows svg { width: 40px; height: 24px; fill: none; stroke: #fff; stroke-width: 1.4; }
 .arrows #prev svg { stroke: #66666e; }
-.rnext { position: absolute; left: calc(var(--c3) + 2vw); right: 0; top: calc(var(--navh) + 2.6vh); color: #2e2e35; overflow: hidden; white-space: nowrap; }
+.rnext { position: absolute; left: calc(var(--c3) + 2vw); right: 0; top: calc(var(--navh) + 2.6vh); color: #222228; overflow: hidden; white-space: nowrap; }
 .rnext .tag { padding-left: 0; color: #2e2e35; }
 .rnext .tag em { border-color: #2e2e35; border-top-color: transparent; border-left-color: transparent; }
-.rnext p { margin-top: 8vh; font: 400 clamp(20px, 2.15vw, 31px)/1.24 var(--sans); white-space: normal; width: 23vw; }
+.rnext p { margin-top: 8vh; font: 400 clamp(19px, min(2.15vw, 3.5vh), 31px)/1.24 var(--sans); white-space: normal; width: 23vw; }
 .rnext small { display: block; margin-top: 6vh; padding-left: 16px; border-left: 1px solid #2e2e35; font: 400 11.5px/1.6 var(--sans); white-space: normal; width: 15vw; }
 .swap { transition: opacity .35s var(--ease), transform .5s var(--ease); }
 .swap.out { opacity: 0; transform: translateY(-18px); }

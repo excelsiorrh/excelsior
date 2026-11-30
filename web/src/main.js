@@ -3,6 +3,7 @@
 // cursor, the camera can fly between section poses and the face screen can switch between eyes, a blink and a quote glyph.
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
@@ -20,22 +21,35 @@ const ease = (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 /* =================================================================== three.js stage */
 const canvas = $("#gl");
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+renderer.setPixelRatio(Math.min(Math.max(devicePixelRatio, 1.5), 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color("#0b0b0f");
 const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-scene.environmentIntensity = 0.42;
+// studio environment: big soft boxes (top, key side, rim strip) so the plastic gets clean, broad highlights
+function studio() {
+  const e = new THREE.Scene(); e.background = new THREE.Color("#050506");
+  const box = (w, h, pos, look, k) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(k, k, k), side: THREE.DoubleSide })); m.position.set(...pos); m.lookAt(...look); e.add(m); };
+  box(8, 8, [0, 9, 2], [0, 0, 0], 3.2);          // overhead softbox
+  box(5, 7, [-8, 3, 6], [0, 1, 0], 2.6);         // key, front-left
+  box(1.6, 9, [7, 3, -5], [0, 1, 0], 3.4);       // rim strip, back-right
+  box(4, 4, [6, 1, 7], [0, 1, 0], .7);           // weak fill
+  return e;
+}
+scene.environment = pmrem.fromScene(studio(), 0.02).texture;
+scene.environmentIntensity = 0.55;
 const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 100);
 
-const key = new THREE.DirectionalLight("#fff1e6", 1.9); key.position.set(-4, 6, 6); scene.add(key);
+const key = new THREE.DirectionalLight("#fff1e6", 2.1); key.position.set(-4, 7, 6); scene.add(key);
+key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.025;
+Object.assign(key.shadow.camera, { left: -3, right: 3, top: 4.5, bottom: -1, near: 1, far: 20 }); key.shadow.camera.updateProjectionMatrix();
 const rim = new THREE.DirectionalLight("#f3f1ff", 1.3); rim.position.set(5, 4, -5); scene.add(rim);
 const fill = new THREE.DirectionalLight("#ffd9c4", 0.5); fill.position.set(4, 1, 5); scene.add(fill);
 const under = new THREE.PointLight("#7a5cff", 0, 6, 2); under.position.set(0, 2.2, 1.4); scene.add(under);
 
-const composer = new EffectComposer(renderer);
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));   // MSAA: no jagged edges
 composer.addPass(new RenderPass(scene, camera));
 const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.24, 0.3, 0.93); composer.addPass(bloom);
 composer.addPass(new OutputPass());
@@ -94,15 +108,17 @@ function bezelTexture() {
 /* ---------- load the robot ---------- */
 const parts = {};
 const rig = new THREE.Group(); scene.add(rig);
-new GLTFLoader().load("/models/robot.glb?v=1", (gltf) => {
+const draco = new DRACOLoader().setDecoderPath("https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/libs/draco/gltf/");
+new GLTFLoader().setDRACOLoader(draco).load("/models/robot.glb?v=2", (gltf) => {
   const root = gltf.scene;
   root.traverse((o) => {
     if (o.name) parts[o.name] = o;
     if (!o.isMesh) return;
-    o.castShadow = o.receiveShadow = false;
+    o.castShadow = o.receiveShadow = true;
+    if (o.geometry.attributes.color) o.material.vertexColors = true;   // Cycles-baked ambient occlusion
     const n = o.material?.name || "";
-    if (n === "Plastic") { o.material.color.set("#82786f"); Object.assign(o.material, { roughness: .56 }); }
-    if (n === "Dark" || n === "Joint") o.material.color.set(n === "Dark" ? "#2a2928" : "#3a3836");
+    if (n === "Plastic") { o.material.color.set("#9a8f86"); Object.assign(o.material, { roughness: .5 }); }
+    if (n === "Dark" || n === "Joint") { o.material.color.set(n === "Dark" ? "#222120" : "#2c2b2a"); o.material.roughness = .42; }
     if (n === "Pedestal") o.material.color.set("#141417");
     if (n === "Bezel") o.material = new THREE.MeshStandardMaterial({ map: bezelTexture(), roughness: .3, metalness: 0 });
     if (n === "Screen") o.material = new THREE.MeshStandardMaterial({ color: "#000", emissiveMap: screenTex, emissive: "#fff", emissiveIntensity: 1, roughness: .5, metalness: 0, envMapIntensity: .15 });
@@ -121,9 +137,9 @@ new GLTFLoader().load("/models/robot.glb?v=1", (gltf) => {
 /* ---------- section poses ---------- */
 // cam: camera position, tgt: look-at, yaw: robot turn, head: [yaw, pitch, roll] base pose, x: robot shift
 const POSES = [
-  { cam: [2.2, 3.6, 12.4], tgt: [0.3, 1.86, 0], yaw: -0.82, head: [-0.32, 0.42, 0.18], x: 0.15 },
-  { cam: [0.0, 2.9, 7.6], tgt: [0.0, 3.0, 0], yaw: 0.0, head: [0, 0, 0], x: 0 },
-  { cam: [0.0, 2.62, 7.4], tgt: [0.0, 2.66, 0], yaw: 0.06, head: [0.06, 0.02, 0], x: 0 },
+  { cam: [2.4, 3.7, 13.6], tgt: [0.3, 1.9, 0], yaw: -0.62, head: [-0.34, 0.3, 0.2], x: 0.15 },
+  { cam: [0.0, 2.9, 8.1], tgt: [0.0, 3.02, 0], yaw: 0.0, head: [0, 0, 0], x: 0 },
+  { cam: [0.0, 2.62, 7.9], tgt: [0.0, 2.66, 0], yaw: 0.06, head: [0.06, 0.02, 0], x: 0 },
 ];
 const poseAt = (p) => {
   const i = clamp(Math.floor(p), 0, POSES.length - 2), t = ease(clamp(p - i, 0, 1)), a = POSES[i], b = POSES[i + 1];
@@ -286,7 +302,7 @@ function frame() {
   const wantQuote = cur === 2 ? 1 : 0;
   face.quoteIn += (wantQuote - face.quoteIn) * (1 - Math.exp(-dt * 7));
   drawFace(t);
-  under.intensity = 4 + Math.sin(t * 2) * .6;
+
 
   composer.render();
   requestAnimationFrame(frame);

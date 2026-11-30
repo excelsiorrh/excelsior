@@ -53,7 +53,7 @@ const under = new THREE.PointLight("#7a5cff", 0, 6, 2); under.position.set(0, 2.
 const SC = document.createElement("canvas"); SC.width = 640; SC.height = 516;
 const sx = SC.getContext("2d");
 const screenTex = new THREE.CanvasTexture(SC); screenTex.colorSpace = THREE.SRGBColorSpace; screenTex.anisotropy = 4; screenTex.flipY = false;
-const face = { mode: "eyes", blink: 0, look: new THREE.Vector2(), anim: null };
+const face = { mode: "eyes", blink: 0, look: new THREE.Vector2(), anim: null, glyph: "check" };
 const easeOutBack = (x) => { const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
 const sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 function play(kind, dir = 1) {
@@ -74,6 +74,10 @@ function eyes(scale = 1, open = 1, happy = 0) {
 function quote(scale = 1, ox = 0, alpha = 1, rot = 0) {
   if (scale <= .01 || alpha <= .01) return;
   sx.save(); sx.globalAlpha = alpha; sx.translate(ox + face.look.x * 14, -face.look.y * 10); sx.rotate(rot); sx.scale(scale, scale);
+  if (face.glyph === "check") {                                  // protocol section: a bold tick (signed / verified)
+    sx.lineWidth = 40; sx.lineCap = "round"; sx.lineJoin = "round"; sx.strokeStyle = "#fff";
+    sx.beginPath(); sx.moveTo(-96, 2); sx.lineTo(-30, 66); sx.lineTo(100, -76); sx.stroke(); sx.restore(); return;
+  }
   sx.scale(-1, 1); sx.translate(10, -40);                           // opening quote: the "99" glyph mirrored
   for (const o of [-78, 52]) {
     sx.beginPath(); sx.roundRect(o, -18, 70, 104, 8); sx.fill();
@@ -181,6 +185,7 @@ const POSES = [
   { cam: [2.4, 3.7, 13.6], tgt: [0.3, 1.9, 0], yaw: -0.62, head: [-0.34, 0.3, 0.2], x: 0.15 },
   { cam: [0.0, 2.9, 8.1], tgt: [0.0, 3.02, 0], yaw: 0.0, head: [0, 0, 0], x: 0 },
   { cam: [0.0, 2.62, 7.9], tgt: [0.0, 2.66, 0], yaw: 0.06, head: [0.06, 0.02, 0], x: 0 },
+  { cam: [0.0, 2.3, 12.2], tgt: [0.0, 1.95, 0], yaw: -0.42, head: [-0.18, 0.08, 0.1], x: 2.15 },
 ];
 const poseAt = (p) => {
   const i = clamp(Math.floor(p), 0, POSES.length - 2), t = ease(clamp(p - i, 0, 1)), a = POSES[i], b = POSES[i + 1];
@@ -205,7 +210,8 @@ function go(n) {
 }
 function enter(n) {
   secs[n].classList.add("on");
-  if (n === 1) scrambleAll();
+  if (n === 1) scrambleAll(["#s1"]);
+  if (n === 3) scrambleAll(["#s3"]);
 }
 addEventListener("wheel", (e) => { if (Math.abs(e.deltaY) > 8) go(cur + Math.sign(e.deltaY)); }, { passive: true });
 let ty = null;
@@ -218,14 +224,15 @@ addEventListener("keydown", (e) => {
   if (cur === 2 && e.key === "ArrowLeft") review(-1);
 });
 $("#scrollbtn").addEventListener("click", (e) => { e.preventDefault(); go(1); });
+$$("[data-go]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); lock = 0; go(+a.dataset.go); }));
 $("#annx").addEventListener("click", () => document.body.classList.add("noann"));
 
 // mark reveal targets (staggered)
-const REVEAL = { 0: [".prompt", ".feats", ".kick", ".w1", ".w2", ".hsub", ".scroll"], 1: [".tabs", ".dd"], 2: [".rtop", ".rq", ".try", ".arrows", ".rnext"] };
+const REVEAL = { 0: [".prompt", ".feats", ".kick", ".w1", ".w2", ".hsub", ".ca", ".scroll"], 1: [".tabs", ".tabtext", ".dd", ".cli"], 2: [".rtop", ".rq", ".try", ".arrows", ".rnext"], 3: [".start", ".receipt", ".foot"] };
 for (const [i, list] of Object.entries(REVEAL)) list.forEach((s, k) => { const el = secs[i].querySelector(s); if (el) { el.classList.add("rv"); el.style.transitionDelay = `${k * 70}ms`; } });
 
 /* ---------- hero: prompt typing ---------- */
-const PROMPTS = ["Create a smart contract for a token named VEXA on Robinhood Chain.", "Explain what a smart contract does in simple terms.", "How do I bridge ETH to Robinhood Chain?", "Audit this contract for reentrancy bugs.", "Chart BTC against the stock tokens this week."];
+const PROMPTS = ["vexa run --budget 2.00 -- python scraper.py", "vexa run --worker node --cloud -- node build.js", "vexa quote 600", "vexa verify 0x7f3a…c21e", "vexa account --cloud"];
 (async function typeLoop() {
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   let i = 0;
@@ -238,17 +245,46 @@ const PROMPTS = ["Create a smart contract for a token named VEXA on Robinhood Ch
   }
 })();
 
-/* ---------- product: sliding tabs ---------- */
-const TABS = ["Blockchain & market analytics", "Code auditor", "Chart & technical analysis", "Smart contract generator", "AI trading assistant", "News & sentiment", "Token research", "Wallet insights"];
+/* ---------- how it works: sliding tabs ---------- */
+const TABS = [
+  ["Choose a worker", "STEP 01", "Pick a sandbox: shell (alpine 3.20), python 3.12 or node 22. Or run the command on your own machine."],
+  ["Deposit USDG", "STEP 02", "One USDG deposit into the vault contract funds every session. The node credits it after 3 confirmations."],
+  ["Run by the second", "STEP 03", "Opening a session holds the budget. The sandbox is billed per started second and stops when the budget runs out."],
+  ["Settle + receipt", "STEP 04", "Stopping pays the seconds used and returns the rest, with a receipt signed by the node that ran it."],
+  ["Locked-down sandbox", "KERNEL", "No network, a read-only root, 512 MB of memory, 1 CPU and at most 256 processes. Wiped when the session ends."],
+  ["No API key", "AUTH", "Your account is the ed25519 key on your machine. Every request is signed with it, so there is nothing to leak."],
+  ["CLI, SDK and MCP", "TOOLS", "One package with no dependencies: the vexa command, a JS SDK and a signer your agent can call."],
+  ["Verify anywhere", "RECEIPTS", "vexa verify checks the signature. Change any field of a receipt and the check fails."],
+];
 const track = $("#track");
-const tabEls = TABS.map((t, i) => { const d = document.createElement("div"); d.innerHTML = `<span class="n">${String(i + 1).padStart(2, "0")}</span><span class="t">${t.toUpperCase()}</span>`; track.appendChild(d); return d; });
+const tabEls = TABS.map(([t], i) => { const d = document.createElement("div"); d.innerHTML = `<span class="n">${String(i + 1).padStart(2, "0")}</span><span class="t">${t.toUpperCase()}</span>`; track.appendChild(d); return d; });
 let tab = 0;
 function placeTabs() {
   const w = tabEls[0].offsetWidth || innerWidth * .33;
   tabEls.forEach((d, i) => { d.style.transform = `translateX(${(i - tab) * w}px)`; d.classList.toggle("act", i === tab); });
+  const tt = $(".tabtext"); tt.classList.add("swapping");
+  setTimeout(() => { $("#tabk").textContent = TABS[tab][1]; $("#tabt").textContent = TABS[tab][2]; tt.classList.remove("swapping"); }, 260);
 }
 placeTabs(); addEventListener("resize", placeTabs);
-setInterval(() => { if (cur !== 1) return; tab = (tab + 1) % TABS.length; placeTabs(); nod(.06); if (!face.anim) play("happy"); }, 2600);
+setInterval(() => { if (cur !== 1) return; tab = (tab + 1) % TABS.length; placeTabs(); nod(.06); if (!face.anim) play("happy"); }, 3200);
+
+// the CLI card types a session, meters it and settles, then loops
+(async function cliLoop() {
+  const el = $("#cli"), wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const meter = (n) => { const f = Math.round(n / 412 * 12); return `<span class="warm">⧗</span> ${n >= 412 ? "metered " : "metering"}  ${String(n).padStart(3, " ")}s  <span class="ok">${"█".repeat(f)}</span><span class="dim">${"░".repeat(12 - f)}</span>  ${(n * .0004).toFixed(4)} USDG`; };
+  const cmd = "vexa run --budget 2.00 -- python scraper.py";
+  for (;;) {
+    if (cur !== 1) { await wait(400); continue; }
+    let out = [];
+    for (let i = 0; i <= cmd.length; i++) { el.innerHTML = `<span class="p">$</span> <span class="wt">${cmd.slice(0, i)}</span><span class="cur"></span>`; await wait(reduce ? 0 : 24 + Math.random() * 30); }
+    out.push(`<span class="p">$</span> <span class="wt">${cmd}</span>`); await wait(380);
+    for (const l of [`<span class="ok">✓</span> session opened   <span class="dim">0x7f3a…c21e</span>`, `  rate 0.0004 USDG/s · budget 2.00 USDG · worker python`]) { out.push(l); el.innerHTML = out.join("\n"); await wait(380); }
+    for (let n = 0; n <= 412; n += 6) { el.innerHTML = [...out, meter(Math.min(n, 412))].join("\n"); await wait(18); }
+    out.push(meter(412));
+    for (const l of [`<span class="ok">✓</span> receipt signed   <span class="dim">~/.vexa/receipts/0x7f3a….json</span>`, `<span class="ok">✓</span> settled <span class="warm">0.1648 USDG</span> · refund 1.8352 USDG`]) { out.push(l); el.innerHTML = out.join("\n"); await wait(420); }
+    el.innerHTML = out.join("\n") + `\n<span class="p">$</span> <span class="cur"></span>`; await wait(3800);
+  }
+})();
 
 /* ---------- product: scramble title ---------- */
 const GLYPHS = "ABCDEFGHJKLMNOPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz0123456789#%&/<>";
@@ -261,30 +297,45 @@ function scramble(el) {
     if (f >= total) { clearInterval(el._t); el.textContent = final; }
   }, 38);
 }
-function scrambleAll() { $$("[data-scramble]").forEach((el, i) => setTimeout(() => scramble(el), i * 160)); }
+function scrambleAll(scope) { $$(`.sec.on [data-scramble]`).forEach((el, i) => setTimeout(() => scramble(el), i * 160)); }
 
-/* ---------- reviews ---------- */
-const REVIEWS = [
-  { name: "Mara Voss", ini: "MV", role: "FOUNDER OF NORTHLINE LABS", q: "“Smart contract auditing has always been a bottleneck for our startups. VEXA solves this problem in seconds.”", small: "" },
-  { name: "Theo Lindqvist", ini: "TL", role: "PARTNER AT FIELDSTONE", q: "VEXA is a vital asset for Web3 investors, simplifying the research process effortlessly.", small: "It provides comprehensive research, real-time monitoring and intuitive navigation. Highly recommended." },
-  { name: "Ines Carvalho", ini: "IC", role: "LEAD DEV AT HALCYON", q: "“VEXA helped me go from idea to a working contract in an afternoon.”", small: "Clear answers, real code, and it explains every line it writes." },
+/* ---------- protocol: what VEXA provides ---------- */
+const FEATS = [
+  { name: "Signed receipts", role: "ED25519 · EVERY SESSION", q: "Every session ends in a receipt: seconds, cost and a hash of the output, signed by the node that ran it.", small: "Any edit to any field breaks the signature.", tryt: "Check one yourself: vexa verify <receipt>" },
+  { name: "Deposit vault", role: "USDG · ROBINHOOD CHAIN", q: "Deposit once into the vault. Each session holds its budget and gives back what it did not use.", small: "The node credits a deposit once, after 3 confirmations, keyed by transaction and log.", tryt: "Fund an account at /fund" },
+  { name: "Locked-down sandboxes", role: "SHELL · PYTHON · NODE", q: "Strangers' code runs in its own container: no network, read-only root, 512 MB, 1 CPU.", small: "When the budget runs out the sandbox is destroyed. Idle ones close after 5 minutes.", tryt: "Pick a worker with --worker" },
+  { name: "One-file SDK", role: "CLI · SDK · NO DEPENDENCIES", q: "Open a session, exec commands, stop it for a receipt. Four calls from any agent.", small: "Works from Claude, Cursor or any script that can run Node 18.", tryt: "npm install vexa" },
+  { name: "No account", role: "YOUR KEY IS THE LOGIN", q: "No API key, no sign-up. The key on your machine signs every request.", small: "Requests older than 60 seconds or with a reused nonce are refused.", tryt: "See your id: vexa whoami" },
 ];
 let rv = 0;
 function paintReview(swap) {
-  const r = REVIEWS[rv], n = REVIEWS[(rv + 1) % REVIEWS.length];
+  const r = FEATS[rv], n = FEATS[(rv + 1) % FEATS.length];
   const set = () => {
-    $("#rnum").textContent = String(rv + 1).padStart(2, "0"); $("#rname").textContent = r.name; $("#rav").textContent = r.ini; $("#rrole").textContent = r.role; $("#rquote").textContent = r.q;
-    $("#rnum2").textContent = String(((rv + 1) % REVIEWS.length) + 1).padStart(2, "0"); $("#rquote2").textContent = n.q.replace(/[“”]/g, ""); $("#rsmall2").textContent = n.small;
+    $("#rnum").textContent = String(rv + 1).padStart(2, "0"); $("#rname").textContent = r.name; $("#rav").textContent = String(rv + 1).padStart(2, "0"); $("#rrole").textContent = r.role; $("#rquote").textContent = r.q;
+    $("#rtry").textContent = r.tryt;
+    $("#rnum2").textContent = String(((rv + 1) % FEATS.length) + 1).padStart(2, "0"); $("#rquote2").textContent = n.q; $("#rsmall2").textContent = n.small;
   };
   if (!swap) return set();
-  const els = [$("#rquote"), $(".who"), $("#rrole"), $(".rnext")];
+  const els = [$("#rquote"), $(".who"), $("#rrole"), $(".rnext"), $(".try")];
   els.forEach((e) => { e.classList.add("swap", "out"); });
   setTimeout(() => { set(); els.forEach((e) => { e.classList.remove("out"); e.classList.add("pre"); }); requestAnimationFrame(() => requestAnimationFrame(() => els.forEach((e) => e.classList.remove("pre")))); }, 380);
 }
-function review(d) { rv = (rv + d + REVIEWS.length) % REVIEWS.length; paintReview(true); nod(d * .18); play("swap", d); }
+function review(d) { rv = (rv + d + FEATS.length) % FEATS.length; paintReview(true); nod(d * .18); play("swap", d); }
 $("#next").addEventListener("click", () => review(1));
 $("#prev").addEventListener("click", () => review(-1));
 paintReview(false);
+
+/* ---------- get started: copy line + a real receipt from the engine ---------- */
+const RECEIPT = { v: 1, mode: "local", session: "0xb285c65f…6449311af", worker: "node", seconds: 1, rate: "0.000400 USDG/s", budget: "0.050000 USDG", paid: "0.000400 USDG", refund: "0.049600 USDG", status: "completed", settlement: "simulated", output: "sha256:084c799c…a19839cc0", node: { id: "0x08e72851…464a373b" }, sig: "YNRVT32N…6QmHDw==" };
+$("#rcpt").innerHTML = JSON.stringify(RECEIPT, null, 2).replace(/"([a-z]+)":/g, '<span class="k">"$1"</span>:').replace(/: "([^"]*)"/g, ': <span class="s">"$1"</span>').replace(/: (\d+)/g, ': <span class="n">$1</span>');
+$("#copy").addEventListener("click", () => navigator.clipboard?.writeText($("#inst").textContent).then(() => { $("#copy").textContent = "Copied"; setTimeout(() => ($("#copy").textContent = "Copy"), 1500); }).catch(() => {}));
+
+/* ---------- token: the CA shows once it is saved in /studio ---------- */
+fetch("/api/token").then((r) => (r.ok ? r.json() : null)).then((t) => {
+  if (!t || !t.live || !t.ca) return;
+  $("#caAddr").textContent = t.ca.slice(0, 6) + "…" + t.ca.slice(-4); $("#caAddr").title = t.ca; $("#caBuy").href = t.buy; $("#ca").hidden = false;
+  $("#caCopy").onclick = () => navigator.clipboard?.writeText(t.ca).then(() => { $("#caCopy").textContent = "Copied"; setTimeout(() => ($("#caCopy").textContent = "Copy"), 1500); });
+}).catch(() => {});
 
 /* =================================================================== robot motion */
 // The cursor drives a look target. The body turns and leans toward it and the head turns further on top (a spring, so it
@@ -343,7 +394,8 @@ function frame() {
   }
   // arms swing a little against the turn
   if (parts.ArmL) { parts.ArmL.rotation.x = Math.sin(t * .9) * .05 + lookV.x * .02; parts.ArmL.rotation.z = -look.x * .06; }
-  if (parts.ArmR) { parts.ArmR.rotation.x = Math.sin(t * .9 + 1.4) * .05 - lookV.x * .02; parts.ArmR.rotation.z = -look.x * .06; }
+  const wave = clamp(prog - 2, 0, 1);                                // last section: the right arm comes up and waves
+  if (parts.ArmR) { parts.ArmR.rotation.x = Math.sin(t * .9 + 1.4) * .05 - lookV.x * .02; parts.ArmR.rotation.z = -look.x * .06 + wave * (2.5 + Math.sin(t * 7) * .28); }
   if (parts.Robot) parts.Robot.position.y = Math.sin(t * 1.3) * .012;
 
   // face: blink underneath whatever transition is playing

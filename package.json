@@ -1,1 +1,17 @@
-{ "name": "robo-site", "private": true, "type": "module", "scripts": { "start": "node server.mjs" } }
+{
+  "name": "vexa",
+  "version": "0.2.1",
+  "description": "Per-second compute for agents: run any command locally or in a VEXA Cloud sandbox, pay for the seconds it ran, get a signed receipt.",
+  "type": "module",
+  "bin": { "vexa": "bin/vexa.js" },
+  "exports": { ".": "./src/index.js" },
+  "files": ["bin", "src", "README.md", "LICENSE"],
+  "engines": { "node": ">=18.17" },
+  "scripts": {
+    "test": "node --test --test-concurrency=1 test/*.test.js",
+    "site": "node site/server.mjs",
+    "node": "node server/main.js"
+  },
+  "keywords": ["agents", "compute", "metering", "receipts", "ed25519", "cli"],
+  "license": "MIT"
+}

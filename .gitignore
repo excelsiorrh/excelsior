@@ -1,1 +1,7 @@
 node_modules/
+site/node_modules/
+site/data/
+contracts/node_modules/
+contracts/artifacts/
+contracts/cache/
+.env

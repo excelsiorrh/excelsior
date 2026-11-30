@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VEXA · AI for the onchain world</title>
-<meta name="description" content="Your personal expert in all crypto and blockchain related topics.">
+<title>VEXA · Per-second compute for agents</title>
+<meta name="description" content="Per-second compute for AI agents on Robinhood Chain. Wrap any command, pay only for the seconds it ran, get a receipt signed by the node that ran it.">
 <link rel="icon" href="/img/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/site.css?v=4">
+<link rel="stylesheet" href="/css/site.css?v=6">
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/" } }</script>
 </head>
 <body data-s="0">
@@ -16,15 +16,15 @@
 
 <div class="grid" aria-hidden="true"><i class="v v1"></i><i class="v v2"></i><i class="v v3"></i><i class="h h1"></i><i class="h h2"></i></div>
 
-<div class="announce" id="announce"><span>New: VEXA V1 is here - the AI hub for onchain tools <svg viewBox="0 0 10 10"><path d="M2 8 8 2M3 2h5v5" /></svg></span><button aria-label="Close" id="annx">×</button></div>
+<div class="announce" id="announce"><a href="/docs">New: VEXA Cloud - per-second sandboxes for agents, paid in USDG <svg viewBox="0 0 10 10"><path d="M2 8 8 2M3 2h5v5" /></svg></a><button aria-label="Close" id="annx">×</button></div>
 
 <header class="nav">
-  <a class="brand" href="#"><img src="/img/mark.svg" alt=""><span>VEXA</span></a>
+  <a class="brand" href="/"><img src="/img/mark.svg" alt=""><span>VEXA</span></a>
   <nav class="menu">
-    <a href="#">Solutions <i>▾</i></a><a href="#">Pricing</a><a href="#">Learn <i>▾</i></a><a href="#">$VEXA <i>▾</i></a><a href="#">Community <i>▾</i></a><a href="#">Contact us</a>
+    <a href="#" data-go="1">How it works</a><a href="#" data-go="2">Protocol</a><a href="/docs">Docs</a><a href="#" data-go="3">$VEXA</a><a href="https://www.npmjs.com/package/vexa" target="_blank" rel="noopener">npm <i>↗</i></a><a href="https://github.com/vexalabs/vexa" target="_blank" rel="noopener">GitHub <i>↗</i></a>
   </nav>
-  <a class="pad" href="#">VEXA Pad <svg viewBox="0 0 10 10"><path d="M2 8 8 2M3 2h5v5" /></svg></a>
-  <a class="launch" href="#"><b>••</b> LAUNCH DAPP</a>
+  <a class="pad" href="/fund">Fund account <svg viewBox="0 0 10 10"><path d="M2 8 8 2M3 2h5v5" /></svg></a>
+  <a class="launch" href="#" data-go="3"><b>••</b> GET STARTED</a>
 </header>
 
 <!-- right rail: section label + dots + menu -->
@@ -38,41 +38,60 @@
   <!-- 0 · hero -->
   <section class="sec s0" data-label="INTRO">
     <div class="prompt">
-      <div class="q"><span>“</span></div>
+      <div class="q"><span>$</span></div>
       <div class="pbox"><p id="ptext"></p><i class="c tl"></i><i class="c bl"></i></div>
       <p class="pnext" id="pnext"></p>
     </div>
     <ul class="feats">
-      <li><i></i>DEVELOPMENT</li><li><i></i>MARKET ANALYSIS</li><li><i></i>AI TRADING</li><li class="more">AND MUCH MORE</li>
+      <li><i></i>SANDBOXES</li><li><i></i>PER-SECOND BILLING</li><li><i></i>SIGNED RECEIPTS</li><li class="more">USDG ON ROBINHOOD CHAIN</li>
     </ul>
     <div class="htitle">
-      <p class="kick">UNLEASH THE POWER OF</p>
-      <h1><span class="w w1"><b>Blockchain</b></span><span class="w w2"><b>AI</b></span></h1>
+      <p class="kick">PER-SECOND COMPUTE FOR</p>
+      <h1><span class="w w1"><b>AI Agents</b></span><span class="w w2"><b>Cloud</b></span></h1>
     </div>
-    <p class="hsub">Your personal expert in all crypto<br>&amp; blockchain related topics.</p>
+    <p class="hsub">Wrap any command, pay only for the seconds it ran,<br>and get a receipt signed by the node that ran it.</p>
+    <div class="ca" id="ca" hidden><span class="k">CA</span><code id="caAddr"></code><button id="caCopy" type="button">Copy</button><a id="caBuy" href="#" target="_blank" rel="noopener">Buy on Pons</a></div>
     <a class="scroll" href="#" id="scrollbtn"><span>SCROLL</span><b><svg viewBox="0 0 20 26"><path d="M10 1v23M2 16l8 8 8-8" /></svg></b></a>
   </section>
 
-  <!-- 1 · product -->
+  <!-- 1 · how it works -->
   <section class="sec s1" data-label="PRODUCT">
     <div class="tabs"><div class="track" id="track"></div><i class="c tl"></i><i class="c bl"></i><i class="c tr"></i><i class="c br"></i></div>
-    <div class="gtitle"><p class="dd">..</p><h2><span class="box" data-scramble="Your Gateway">Your Gateway</span><span data-scramble="To Web3 AI">To Web3 AI</span></h2></div>
+    <div class="tabtext"><p class="tk" id="tabk"></p><p class="tt" id="tabt"></p></div>
+    <div class="gtitle"><p class="dd">..</p><h2><span class="box" data-scramble="Your agent's cloud">Your agent's cloud</span><span data-scramble="By the second">By the second</span></h2></div>
+    <div class="cli" aria-hidden="true"><div class="bar"><i></i><i></i><i></i><b>vexa · zsh</b></div><pre id="cli"></pre></div>
   </section>
 
-  <!-- 2 · reviews -->
-  <section class="sec s2" data-label="REVIEWS">
+  <!-- 2 · protocol (what we provide) -->
+  <section class="sec s2" data-label="PROTOCOL">
     <div class="rtop">
-      <span class="tag">TSTMNL <em id="rnum">01</em></span>
-      <span class="who"><i class="av" id="rav">MV</i><b>•</b><span id="rname"></span></span>
+      <span class="tag">FEAT <em id="rnum">01</em></span>
+      <span class="who"><i class="av" id="rav">01</i><b>•</b><span id="rname"></span></span>
       <span class="role" id="rrole"></span>
     </div>
     <blockquote class="rq" id="rquote"></blockquote>
-    <p class="try"><span>Try for yourself (<a href="#">Click Here</a>)</span></p>
+    <p class="try"><span id="rtry"></span></p>
     <div class="arrows"><button id="prev" aria-label="Previous"><svg viewBox="0 0 40 24"><path d="M39 12H2M12 2 2 12l10 10" /></svg></button><button id="next" aria-label="Next"><svg viewBox="0 0 40 24"><path d="M1 12h37M28 2l10 10-10 10" /></svg></button></div>
-    <div class="rnext"><span class="tag">TSTMNL <em id="rnum2">02</em></span><p id="rquote2"></p><small id="rsmall2"></small></div>
+    <div class="rnext"><span class="tag">FEAT <em id="rnum2">02</em></span><p id="rquote2"></p><small id="rsmall2"></small></div>
+  </section>
+
+  <!-- 3 · get started -->
+  <section class="sec s3" data-label="START">
+    <div class="start">
+      <p class="kick">GET STARTED</p>
+      <h2 class="stitle"><span class="box" data-scramble="Rent your first">Rent your first</span><span data-scramble="sandbox">sandbox</span></h2>
+      <p class="slead">Deposit once, run for ten seconds or ten hours, and get back what you did not use. No API key, no account: the key on your machine signs every request.</p>
+      <div class="inst"><span>$</span><code id="inst">npx vexa run -- echo hello</code><button id="copy" type="button">Copy</button></div>
+      <div class="sbtns"><a class="sbtn solid" href="/fund">Fund your account</a><a class="sbtn" href="/docs">Read the docs</a><a class="sbtn" href="https://github.com/vexalabs/vexa" target="_blank" rel="noopener">GitHub ↗</a></div>
+    </div>
+    <div class="receipt" aria-hidden="true"><div class="bar"><b>receipt.json</b><span id="rcok">✓ valid</span></div><pre id="rcpt"></pre></div>
+    <footer class="foot">
+      <span>© 2026 VEXA · Per-second compute for agents · Robinhood Chain</span>
+      <nav><a href="/docs">Docs</a><a href="/fund">Fund</a><a href="https://www.npmjs.com/package/vexa" target="_blank" rel="noopener">npm</a><a href="https://github.com/vexalabs/vexa" target="_blank" rel="noopener">GitHub</a><a href="#" id="xlink" target="_blank" rel="noopener" hidden>X</a></nav>
+    </footer>
   </section>
 </main>
 
-<script type="module" src="/src/main.js?v=6"></script>
+<script type="module" src="/src/main.js?v=8"></script>
 </body>
 </html>

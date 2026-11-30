@@ -1,0 +1,37 @@
+[Unit]
+Description=VEXA Cloud node
+After=network-online.target docker.service
+Requires=docker.service
+
+[Service]
+User=vexa
+Group=vexa
+SupplementaryGroups=docker
+WorkingDirectory=/opt/vexa
+Environment=VEXA_HOST=127.0.0.1
+Environment=VEXA_PORT=8787
+Environment=VEXA_DATA=/var/lib/vexa
+Environment=VEXA_RUNNER=docker
+Environment=VEXA_NETWORK=none
+Environment=VEXA_RATE=0.0004
+Environment=VEXA_CURRENCY=USDG
+# On-chain deposits: fill these after deploying contracts/ (see README), then systemctl restart vexa
+#Environment=VEXA_CHAIN_RPC=https://rpc.mainnet.chain.robinhood.com
+#Environment=VEXA_CHAIN_ID=4663
+#Environment=VEXA_VAULT=0x...
+#Environment=VEXA_VAULT_FROM=<deploy block>
+#Environment=VEXA_TOKEN=0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168
+#Environment=VEXA_FUND_URL=https://vexa.example/fund
+ExecStart=/usr/bin/node /opt/vexa/server/main.js
+Restart=on-failure
+RestartSec=3
+KillSignal=SIGTERM
+TimeoutStopSec=60
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/vexa
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

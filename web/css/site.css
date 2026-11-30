@@ -1,5 +1,5 @@
 :root {
-  --bg: #0b0b0f; --ink: #f2f2f3; --mute: #a3a3ab; --dim: #55555d; --line: rgba(255,255,255,.075); --line2: rgba(255,255,255,.16);
+  --bg: #0a0910; --ink: #f2f2f3; --mute: #a3a3ab; --dim: #55555d; --line: rgba(255,255,255,.075); --line2: rgba(255,255,255,.16);
   --grad: linear-gradient(90deg, #46e3ff, #4f7bff 30%, #8b5cff 55%, #ff5a4e 80%, #ffb340);
   --sans: "Manrope", "Helvetica Neue", Arial, sans-serif; --mono: "Roboto Mono", ui-monospace, Consolas, monospace;
   --c1: 17.1vw; --c2: 50vw; --c3: 83.4vw; --top: 30px; --navh: 50px; --bot: 14vh;

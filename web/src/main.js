@@ -20,7 +20,7 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true,
 renderer.setClearColor(0x000000, 0);   // transparent: the grid lines and hero panels sit behind the robot
 renderer.setPixelRatio(Math.min(Math.max(devicePixelRatio, 1.5), 2));
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = Number(Q.get("exp") || 0.92);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene();
 scene.background = null;
@@ -36,14 +36,14 @@ function studio() {
   return e;
 }
 scene.environment = pmrem.fromScene(studio(), 0.02).texture;
-scene.environmentIntensity = 0.55;
+scene.environmentIntensity = 0.6;
 const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 100);
 
-const key = new THREE.DirectionalLight("#fff1e6", 2.1); key.position.set(-4, 7, 6); scene.add(key);
+const key = new THREE.DirectionalLight("#fff6ef", 1.45); key.position.set(-4, 7, 6); scene.add(key);
 key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.025;
 Object.assign(key.shadow.camera, { left: -3, right: 3, top: 4.5, bottom: -1, near: 1, far: 20 }); key.shadow.camera.updateProjectionMatrix();
-const rim = new THREE.DirectionalLight("#f3f1ff", 1.3); rim.position.set(5, 4, -5); scene.add(rim);
-const fill = new THREE.DirectionalLight("#ffd9c4", 0.5); fill.position.set(4, 1, 5); scene.add(fill);
+const rim = new THREE.DirectionalLight("#fff8f0", 1.1); rim.position.set(5, 4, -5); scene.add(rim);
+const fill = new THREE.DirectionalLight("#fff7f0", 0.75); fill.position.set(4, 1, 5); scene.add(fill);
 const under = new THREE.PointLight("#7a5cff", 0, 6, 2); under.position.set(0, 2.2, 1.4); scene.add(under);
 
 
@@ -52,7 +52,7 @@ const under = new THREE.PointLight("#7a5cff", 0, 6, 2); under.position.set(0, 2.
 // (power-on, eyes -> quote, quote -> eyes, quote swap left/right, happy squint). Blinks and glances run underneath.
 const SC = document.createElement("canvas"); SC.width = 640; SC.height = 516;
 const sx = SC.getContext("2d");
-const screenTex = new THREE.CanvasTexture(SC); screenTex.colorSpace = THREE.SRGBColorSpace; screenTex.anisotropy = 4;
+const screenTex = new THREE.CanvasTexture(SC); screenTex.colorSpace = THREE.SRGBColorSpace; screenTex.anisotropy = 4; screenTex.flipY = false;
 const face = { mode: "eyes", blink: 0, look: new THREE.Vector2(), anim: null };
 const easeOutBack = (x) => { const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
 const sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -74,7 +74,7 @@ function eyes(scale = 1, open = 1, happy = 0) {
 function quote(scale = 1, ox = 0, alpha = 1, rot = 0) {
   if (scale <= .01 || alpha <= .01) return;
   sx.save(); sx.globalAlpha = alpha; sx.translate(ox + face.look.x * 14, -face.look.y * 10); sx.rotate(rot); sx.scale(scale, scale);
-  sx.rotate(Math.PI); sx.translate(10, -40);                        // opening quote: the "99" glyph turned over
+  sx.scale(-1, 1); sx.translate(10, -40);                           // opening quote: the "99" glyph mirrored
   for (const o of [-78, 52]) {
     sx.beginPath(); sx.roundRect(o, -18, 70, 104, 8); sx.fill();
     sx.beginPath(); sx.moveTo(o + 70, -18); sx.lineTo(o + 70, -38); sx.quadraticCurveTo(o + 52, -118, o + 4, -122); sx.lineTo(o + 4, -92); sx.quadraticCurveTo(o + 30, -84, o + 30, -18); sx.closePath(); sx.fill();
@@ -141,7 +141,7 @@ function drawFace(dt) {
 function bezelTexture() {
   const c = document.createElement("canvas"); c.width = c.height = 512; const x = c.getContext("2d");
   const g = x.createConicGradient(-Math.PI * .02, 256, 256);
-  [[0, "#ff4d4d"], [.1, "#ff7a3a"], [.22, "#ffc53d"], [.32, "#e8e64a"], [.42, "#6fe07a"], [.52, "#3ee0c8"], [.62, "#3ccfff"], [.72, "#4a7bff"], [.82, "#7a5cff"], [.9, "#a24cff"], [1, "#ff4d4d"]].forEach(([o, col]) => g.addColorStop(o, col));
+  [[0, "#c9463a"], [.1, "#d4682f"], [.2, "#cbb02a"], [.3, "#bfc22c"], [.4, "#93c95a"], [.5, "#38c0b8"], [.6, "#2fb3d0"], [.7, "#4a58d6"], [.8, "#5b45c4"], [.9, "#7a3fb0"], [1, "#c9463a"]].forEach(([o, col]) => g.addColorStop(o, col));
   x.fillStyle = g; x.fillRect(0, 0, 512, 512);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; return t;
 }
@@ -158,10 +158,10 @@ new GLTFLoader().setDRACOLoader(draco).load("/models/robot.glb?v=2", (gltf) => {
     o.castShadow = o.receiveShadow = true;
     if (o.geometry.attributes.color) o.material.vertexColors = true;   // Cycles-baked ambient occlusion
     const n = o.material?.name || "";
-    if (n === "Plastic") { o.material.color.set("#9a8f86"); Object.assign(o.material, { roughness: .5 }); }
-    if (n === "Dark" || n === "Joint") { o.material.color.set(n === "Dark" ? "#222120" : "#2c2b2a"); o.material.roughness = .42; }
+    if (n === "Plastic") { o.material.color.set("#918985"); Object.assign(o.material, { roughness: .56 }); }
+    if (n === "Dark" || n === "Joint") { o.material.color.set(n === "Dark" ? "#262524" : "#2e2c2b"); o.material.roughness = .48; }
     if (n === "Pedestal") o.material.color.set("#141417");
-    if (n === "Bezel") o.material = new THREE.MeshStandardMaterial({ map: bezelTexture(), roughness: .3, metalness: 0 });
+    if (n === "Bezel") o.material = new THREE.MeshStandardMaterial({ map: bezelTexture(), roughness: .4, metalness: 0, envMapIntensity: .45 });
     if (n === "Screen") o.material = new THREE.MeshStandardMaterial({ color: "#000", emissiveMap: screenTex, emissive: "#fff", emissiveIntensity: 1, roughness: .5, metalness: 0, envMapIntensity: .15 });
     if (n === "Led") {
       const col = { Led0: "#ff7ad9", Led1: "#43e7ff", Led2: "#ff9d5c", AntennaTip: "#cfc8ff" }[o.name] || "#fff";
@@ -169,7 +169,7 @@ new GLTFLoader().setDRACOLoader(draco).load("/models/robot.glb?v=2", (gltf) => {
     }
   });
   // the bezel's map doubles as its glow: emissive from the same gradient
-  const bz = parts.Bezel; if (bz) { bz.material.emissiveMap = bz.material.map; bz.material.emissive = new THREE.Color("#fff"); bz.material.emissiveIntensity = .32; }
+  const bz = parts.Bezel; if (bz) { bz.material.emissiveMap = bz.material.map; bz.material.emissive = new THREE.Color("#fff"); bz.material.emissiveIntensity = .38; }
   if (parts.Screen) parts.Screen.position.z += 0.02;           // lift the glass off the shell face (no z-fighting)
   rig.add(root);
   document.body.classList.add("ready");
@@ -315,7 +315,7 @@ function frame() {
   const P = poseAt(prog);
 
   // look target: the cursor, or a slow wander once it has been still for 3.5 s
-  const idle = performance.now() / 1000 - lastMove > 3.5;
+  const idle = !Q.has("still") && performance.now() / 1000 - lastMove > 3.5;   // ?still: no wander (screenshots)
   const tx = idle ? Math.sin(t * .45) * .55 + Math.sin(t * 1.3) * .12 : mouse.x;
   const tyy = idle ? Math.sin(t * .31 + 1) * .3 : mouse.y;
   const kk = 34, cc = 2 * Math.sqrt(kk) * .72;                       // under-damped: a small overshoot feels alive

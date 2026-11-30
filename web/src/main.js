@@ -251,16 +251,21 @@ secs.forEach((sec) => [...sec.children].forEach((el, k) => { el.classList.add("r
 /* ---------- hero: prompt typing ---------- */
 const PROMPTS = ["vexa run --budget 2.00 -- python scraper.py", "vexa run --worker node --cloud -- node build.js", "vexa quote 600", "vexa verify 0x7f3a…c21e", "vexa account --cloud"];
 (async function typeLoop() {
-  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  // the box is never empty: the old command fades, the new one types in, the next one waits underneath
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), el = $("#ptext");
   let i = 0;
   for (;;) {
     const t = PROMPTS[i % PROMPTS.length]; $("#pnext").textContent = PROMPTS[(i + 1) % PROMPTS.length];
-    for (let k = 0; k <= t.length; k++) { $("#ptext").textContent = t.slice(0, k); await sleep(reduce ? 0 : 26 + Math.random() * 30); }
-    await sleep(2600);
-    for (let k = t.length; k >= 0; k -= 3) { $("#ptext").textContent = t.slice(0, k); await sleep(reduce ? 0 : 10); }
+    el.style.opacity = 1;
+    for (let k = 1; k <= t.length; k++) { el.textContent = t.slice(0, k); await sleep(reduce ? 0 : 24 + Math.random() * 26); }
+    await sleep(2800);
+    el.style.opacity = 0; await sleep(280);
     i++;
   }
 })();
+
+// X link: set from /api/cloud (VEXA_X on the server); the icon stays visible meanwhile
+fetch("/api/cloud").then((r) => (r.ok ? r.json() : null)).then((c) => { if (c?.x) $$("#xlink, #footx").forEach((a) => { a.href = c.x; a.hidden = false; }); }).catch(() => {});
 
 /* ---------- how it works: sliding tabs ---------- */
 const TABS = [
@@ -354,7 +359,7 @@ $("#copy").addEventListener("click", () => navigator.clipboard?.writeText($("#in
 /* ---------- token: the CA shows once it is saved in /studio ---------- */
 fetch("/api/token").then((r) => (r.ok ? r.json() : null)).then((t) => {
   if (!t || !t.live || !t.ca) return;
-  $("#caAddr").textContent = t.ca.slice(0, 6) + "…" + t.ca.slice(-4); $("#caAddr").title = t.ca; $("#caBuy").href = t.buy; $("#ca").hidden = false;
+  $("#caAddr").textContent = t.ca.slice(0, 6) + "…" + t.ca.slice(-4); $("#caAddr").title = t.ca; $("#caBuy").href = t.buy; $("#caBuy").hidden = false; $("#caCopy").hidden = false; $("#ca").classList.remove("soon");
   $("#caCopy").onclick = () => navigator.clipboard?.writeText(t.ca).then(() => { $("#caCopy").textContent = "Copied"; setTimeout(() => ($("#caCopy").textContent = "Copy"), 1500); });
 }).catch(() => {});
 

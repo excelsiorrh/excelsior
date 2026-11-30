@@ -335,3 +335,32 @@ body { color: var(--ink); }
 /* title + body: Geist, the closest free match to the reference grotesk */
 :root { --sans: "Geist", "Helvetica Neue", Arial, sans-serif; }
 .htitle h1, .gtitle h2, .stitle, .rq, .rnext p { font-weight: 400; letter-spacing: -.02em; }
+
+/* ===== polish pass ===== */
+.rail { display: none; }                                         /* no right rail */
+/* prompt card: one clean box under the $ tab, text wraps, never empty */
+.prompt { width: min(27vw, 440px); }
+.prompt .q { border-color: #cfcfd4; }
+.pbox { border-color: #cfcfd4; min-height: calc(1.55em * 2 + 2.6vw); padding: 1.2vw 1.4vw; background: rgba(10,9,16,.55); }
+.pbox p { transition: opacity .25s; overflow-wrap: anywhere; color: #f2f1ec; }
+.pnext { margin: 1.1vw 1.4vw 0; color: #55545c; overflow-wrap: anywhere; }
+/* arrows: bigger, easy to hit */
+.arrows { gap: 18px; }
+.arrows button { width: clamp(64px, 5vw, 88px); height: clamp(40px, 3vw, 52px); display: grid; place-items: center; border: 1px solid var(--line2); border-radius: 3px 14px 3px 3px; transition: border-color .2s, opacity .2s; }
+.arrows button:hover:not(.off) { border-color: rgba(255,255,255,.5); }
+.arrows svg { width: 62%; height: 60%; stroke-width: 1.8; }
+/* X in the nav */
+.xl { display: grid; place-items: center; width: clamp(44px, 3.6vw, 60px); border-left: 1px solid var(--line); color: #d9d9de; }
+.xl svg { width: clamp(15px, 1.1vw, 19px); height: clamp(15px, 1.1vw, 19px); }
+.xl:hover { color: #fff; background: rgba(255,255,255,.04); }
+@media (max-width: 860px) { .xl { display: grid; border: 0; margin-left: auto; } }
+
+/* prompt ends before the robot so nothing covers it */
+.prompt { width: min(21vw, 380px); min-width: 250px; }
+/* hero CA: always shown, "soon" until the token is saved in /studio */
+.ca { left: calc(var(--c2) + 1.6vw); bottom: calc(var(--bot) + 2.2vh); height: clamp(36px, 2.8vw, 46px); padding: 0 5px; gap: 10px; font-size: clamp(11px, .9vw, 14.5px); z-index: 3; }
+.ca .k { height: calc(100% - 10px); padding: 0 12px; font-size: inherit; }
+.ca code { padding: 0 4px; color: #f2f1ec; }
+.ca.soon code { color: #8f8f97; }
+.ca button, .ca a { height: calc(100% - 10px); font-size: inherit; }
+.ca button[hidden], .ca a[hidden] { display: none; }

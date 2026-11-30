@@ -19,7 +19,7 @@ export function client(url = process.env.VEXA_CLOUD, { dir = home() } = {}) {
     const raw = body === undefined ? "" : JSON.stringify(body);
     const res = await fetch(base + path, {
       method, body: raw || undefined,
-      headers: { ...(raw ? { "content-type": "application/json" } : {}), ...signRequest(key, method, path, raw) },
+      headers: { connection: "close", ...(raw ? { "content-type": "application/json" } : {}), ...signRequest(key, method, path, raw) },
     }).catch((e) => { throw new Error(`cannot reach ${base}: ${e.cause?.code || e.message}`); });
     return res;
   }
@@ -31,7 +31,7 @@ export function client(url = process.env.VEXA_CLOUD, { dir = home() } = {}) {
   }
   return {
     url: base, account: key.id,
-    node: async () => (await fetch(base + "/v1/node")).json(),
+    node: async () => (await fetch(base + "/v1/node", { headers: { connection: "close" } })).json(),
     balance: () => jsonCall("GET", "/v1/account"),
     async open({ worker = "shell", budget, seconds, onTick } = {}) {
       const s = await jsonCall("POST", "/v1/sessions", { worker, ...(budget != null ? { budget: String(budget) } : {}), ...(seconds != null ? { seconds } : {}) });

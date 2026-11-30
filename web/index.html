@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/site.css?v=23">
+<link rel="stylesheet" href="/css/site.css?v=25">
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/" } }</script>
 </head>
 <body data-s="intro">
@@ -24,6 +24,7 @@
   <nav class="menu">
     <a href="#how" data-go="how">How it works</a><a href="#pricing" data-go="pricing">Pricing</a><a href="#faq" data-go="faq">FAQ</a><a href="/docs">Docs</a><a href="https://www.npmjs.com/package/vexa" target="_blank" rel="noopener">npm <i>↗</i></a><a href="https://github.com/vexalabs/vexa" target="_blank" rel="noopener">GitHub <i>↗</i></a>
   </nav>
+  <a class="xl" id="xlink" href="#" target="_blank" rel="noopener" aria-label="VEXA on X" title="VEXA on X"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
   <a class="pad" href="/fund">Fund account <svg viewBox="0 0 10 10"><path d="M2 8 8 2M3 2h5v5" /></svg></a>
   <a class="launch" href="#start" data-go="start"><b>••</b> GET STARTED</a>
 </header>
@@ -39,7 +40,7 @@
   <section class="sec" data-id="intro" data-label="INTRO">
     <div class="prompt">
       <div class="q"><span>$</span></div>
-      <div class="pbox"><p id="ptext"></p><i class="c tl"></i><i class="c bl"></i></div>
+      <div class="pbox"><p id="ptext"></p></div>
       <p class="pnext" id="pnext"></p>
     </div>
     <ul class="feats">
@@ -50,7 +51,7 @@
       <h1><span class="w w1"><b>Agent</b></span><span class="w w2"><b>Compute</b></span></h1>
     </div>
     <p class="hsub">Wrap any command, pay for the seconds it ran,<br>and get a receipt signed by the node that ran it.</p>
-    <div class="ca" id="ca" hidden><span class="k">CA</span><code id="caAddr"></code><button id="caCopy" type="button">Copy</button><a id="caBuy" href="#" target="_blank" rel="noopener">Buy on Pons</a></div>
+    <div class="ca soon" id="ca"><span class="k">$VEXA CA</span><code id="caAddr">Contract address · soon</code><button id="caCopy" type="button" hidden>Copy</button><a id="caBuy" href="#" target="_blank" rel="noopener" hidden>Buy on Pons</a></div>
     <a class="scroll" href="#" id="scrollbtn"><span>SCROLL</span><b><svg viewBox="0 0 20 26"><path d="M10 1v23M2 16l8 8 8-8" /></svg></b></a>
   </section>
 
@@ -130,11 +131,11 @@
     </div>
     <footer class="foot">
       <span>© 2026 VEXA · Per-second compute for agents · Robinhood Chain</span>
-      <nav><a href="/docs">Docs</a><a href="/fund">Fund</a><a href="https://www.npmjs.com/package/vexa" target="_blank" rel="noopener">npm</a><a href="https://github.com/vexalabs/vexa" target="_blank" rel="noopener">GitHub</a><a href="#" id="xlink" target="_blank" rel="noopener" hidden>X</a></nav>
+      <nav><a href="/docs">Docs</a><a href="/fund">Fund</a><a href="https://www.npmjs.com/package/vexa" target="_blank" rel="noopener">npm</a><a href="https://github.com/vexalabs/vexa" target="_blank" rel="noopener">GitHub</a><a href="#" id="footx" target="_blank" rel="noopener" hidden>X</a></nav>
     </footer>
   </section>
 </main>
 
-<script type="module" src="/src/main.js?v=21"></script>
+<script type="module" src="/src/main.js?v=23"></script>
 </body>
 </html>

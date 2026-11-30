@@ -190,4 +190,7 @@ async function main() {
   return 2;
 }
 
-main().then((code) => process.exit(code), (e) => { err(red("✗"), e.message); process.exit(1); });
+// Exit through process.exitCode so open fetch sockets close first: calling process.exit() with a socket still closing
+// aborts Node 24 on Windows (libuv assertion, exit 127). A short fallback still ends a run that something keeps alive.
+const finish = (code) => { process.exitCode = code; setTimeout(() => process.exit(code), 1500).unref(); };
+main().then(finish, (e) => { err(red("✗"), e.message); finish(1); });

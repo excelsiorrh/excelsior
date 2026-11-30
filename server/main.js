@@ -60,7 +60,7 @@ const runner = kind === "process" ? processRunner()
   : dockerRunner({ network: env.VEXA_NETWORK || "none", memory: env.VEXA_MEMORY || "512m", cpus: env.VEXA_CPUS || "1",
     pids: Number(env.VEXA_PIDS || 256), runtime: env.VEXA_DOCKER_RUNTIME || "" });
 const key = nodeKey(data);
-const currency = env.VEXA_CURRENCY || "USDC";
+const currency = env.VEXA_CURRENCY || "USDG";
 const deposit = env.VEXA_VAULT && env.VEXA_CHAIN_RPC ? {
   chainId: Number(env.VEXA_CHAIN_ID || 4663), vault: env.VEXA_VAULT, token: env.VEXA_TOKEN || null, currency,
   decimals: 6, confirmations: Number(env.VEXA_CONFIRMATIONS || 3), method: "deposit(bytes20 account, uint256 amount)",

@@ -16,7 +16,7 @@ const STUDIO = fileURLToPath(new URL("./studio.html", import.meta.url)), FUND = 
 const CLOUD = { vault: process.env.VEXA_VAULT || null, token: process.env.VEXA_TOKEN || "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
   currency: process.env.VEXA_CURRENCY || "USDG", chainId: Number(process.env.VEXA_CHAIN_ID || 4663), chainName: process.env.VEXA_CHAIN_NAME || "Robinhood Chain",
   rpc: process.env.VEXA_CHAIN_PUBLIC_RPC || "https://rpc.mainnet.chain.robinhood.com", explorer: process.env.VEXA_EXPLORER || "https://explorer.mainnet.chain.robinhood.com",
-  confirmations: Number(process.env.VEXA_CONFIRMATIONS || 3), node: process.env.VEXA_NODE_URL || null };
+  confirmations: Number(process.env.VEXA_CONFIRMATIONS || 3), node: process.env.VEXA_NODE_URL || null, x: process.env.VEXA_X || null };
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg",
   ".webp": "image/webp", ".svg": "image/svg+xml", ".ico": "image/x-icon", ".mp4": "video/mp4", ".webm": "video/webm", ".txt": "text/plain; charset=utf-8" };
 

@@ -400,3 +400,21 @@ body.paged .page { opacity: 1; visibility: visible; transform: none; transition:
   .docs { grid-template-columns: 1fr; }
   .code { left: 22px; }
 }
+
+/* ======= the robot stays with the page: content on the left, robot on the right ======= */
+body.paged #gl { opacity: 1; }
+.page { background: transparent; }
+.page .wrap { width: min(1080px, 64vw); margin: 0 0 0 max(24px, 3.4vw); }
+.page .lead { margin-left: auto; margin-right: auto; }
+.limits { left: 28px; }
+.faqgrid { grid-template-columns: 1fr; }
+.vterm { position: absolute; left: 22px; right: 22px; top: 22px; height: 60%; border-radius: 12px; border: 1px solid var(--line2); background: #060509; overflow: hidden; }
+.vterm .bar { display: flex; gap: 5px; align-items: center; height: 28px; padding: 0 12px; border-bottom: 1px solid var(--line); background: #0e0d12; }
+.vterm .bar i { width: 6px; height: 6px; border-radius: 50%; background: #55545c; }
+.vterm .bar b { margin: 0 auto; transform: translateX(-14px); font: 400 10px var(--mono); color: #6f6f78; }
+.vterm pre { padding: 14px 18px; font: 400 12px/1.8 var(--mono); color: #d6d6da; white-space: pre-wrap; text-align: left; }
+.vterm .p { color: #6f6f78; } .vterm .ok { color: #7fe0cf; } .vterm .bad { color: #f08a8a; }
+@media (max-width: 1000px) {
+  body.paged #gl { opacity: .12; }
+  .page .wrap { width: calc(100% - 40px); margin: 0 auto; }
+}

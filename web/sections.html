@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VEXA · Per-second compute for agents</title>
+<meta name="description" content="Rent sandboxes for AI agents by the second on Robinhood Chain. Wrap any command, pay for the seconds it ran, get a receipt signed by the node that ran it.">
+<link rel="icon" href="/img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://api.fontshare.com" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site.css?v=11">
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/" } }</script>
+</head>
+<body data-s="intro">
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<div class="grid" aria-hidden="true"><i class="v v1"></i><i class="v v2"></i><i class="v v3"></i><i class="h h1"></i><i class="h h2"></i></div>
+
+<div class="announce" id="announce"><a href="/docs">New: VEXA Cloud. Sandboxes for agents, billed by the second in USDG <svg viewBox="0 0 10 10"><path d="M2 8 8 2M3 2h5v5" /></svg></a><button aria-label="Close" id="annx">×</button></div>
+
+<header class="nav">
+  <a class="brand" href="/"><img src="/img/mark.svg" alt=""><span>VEXA</span></a>
+  <nav class="menu">
+    <a href="#how" data-pg="how">How it works</a><a href="#provide" data-pg="provide">Features</a><a href="#pricing" data-pg="pricing">Pricing</a><a href="#faq" data-pg="faq">FAQ</a><a href="/docs">Docs</a><a href="https://github.com/vexalabs/vexa" target="_blank" rel="noopener">GitHub <i>↗</i></a>
+  </nav>
+  <a class="pad" href="/fund">Fund account <svg viewBox="0 0 10 10"><path d="M2 8 8 2M3 2h5v5" /></svg></a>
+  <a class="launch" href="#start" data-pg="start"><b>••</b> GET STARTED</a>
+</header>
+
+<aside class="rail" aria-hidden="true">
+  <div class="rl"><em></em><span id="raillabel">INTRO</span></div>
+  <div class="dots" id="dots"></div>
+  <div class="rm"><svg viewBox="0 0 14 8"><path d="M4 1h10M0 4h14M6 7h8" /></svg><span>MENU</span></div>
+</aside>
+
+<main>
+  <!-- intro -->
+  <section class="sec" data-id="intro" data-label="INTRO">
+    <div class="prompt">
+      <div class="q"><span>$</span></div>
+      <div class="pbox"><p id="ptext"></p><i class="c tl"></i><i class="c bl"></i></div>
+      <p class="pnext" id="pnext"></p>
+    </div>
+    <ul class="feats">
+      <li><i></i>SANDBOXES</li><li><i></i>PER-SECOND BILLING</li><li><i></i>SIGNED RECEIPTS</li><li class="more">USDG ON ROBINHOOD CHAIN</li>
+    </ul>
+    <div class="htitle">
+      <p class="kick">PAY BY THE SECOND FOR</p>
+      <h1><span class="w w1"><b>Agent</b></span><span class="w w2"><b>Compute</b></span></h1>
+    </div>
+    <p class="hsub">Wrap any command, pay for the seconds it ran,<br>and get a receipt signed by the node that ran it.</p>
+    <div class="ca" id="ca" hidden><span class="k">CA</span><code id="caAddr"></code><button id="caCopy" type="button">Copy</button><a id="caBuy" href="#" target="_blank" rel="noopener">Buy on Pons</a></div>
+    <a class="scroll" href="#" id="scrollbtn"><span>SCROLL</span><b><svg viewBox="0 0 20 26"><path d="M10 1v23M2 16l8 8 8-8" /></svg></b></a>
+  </section>
+
+  <!-- product: workers and tools -->
+  <section class="sec" data-id="product" data-label="PRODUCT">
+    <div class="tabs"><div class="track" id="track"></div><i class="c tl"></i><i class="c bl"></i><i class="c tr"></i><i class="c br"></i></div>
+    <div class="tabtext"><p class="tk" id="tabk"></p><p class="tt" id="tabt"></p></div>
+    <div class="gtitle"><p class="dd">..</p><h2><span class="box" data-scramble="Your agent's cloud">Your agent's cloud</span><span data-scramble="By the second">By the second</span></h2></div>
+    <div class="cli" aria-hidden="true"><div class="bar"><i></i><i></i><i></i><b>vexa · zsh</b></div><pre id="cli"></pre></div>
+  </section>
+
+  <!-- protocol -->
+  <section class="sec" data-id="protocol" data-label="PROTOCOL">
+    <div class="rtop">
+      <span class="tag">FEAT <em id="rnum">01</em></span>
+      <span class="who"><i class="av" id="rav">01</i><b>•</b><span id="rname"></span></span>
+      <span class="role" id="rrole"></span>
+    </div>
+    <blockquote class="rq" id="rquote"></blockquote>
+    <p class="try"><span id="rtry"></span></p>
+    <div class="arrows"><button id="prev" aria-label="Previous"><svg viewBox="0 0 40 24"><path d="M39 12H2M12 2 2 12l10 10" /></svg></button><button id="next" aria-label="Next"><svg viewBox="0 0 40 24"><path d="M1 12h37M28 2l10 10-10 10" /></svg></button></div>
+    <div class="rnext"><span class="tag">FEAT <em id="rnum2">02</em></span><p id="rquote2"></p><small id="rsmall2"></small></div>
+  </section>
+
+</main>
+
+<!-- the selling page: a normal scrolling document after the robot sections -->
+<div class="page" id="page" aria-hidden="true"><div class="pg">
+
+  <section class="ps" id="what"><div class="wrap">
+    <span class="pill"><i></i>Introduction</span>
+    <h2>What is VEXA?</h2>
+    <p class="lead">Pay-per-second compute for AI agents on Robinhood Chain. Rent a locked-down sandbox, pay in USDG for the seconds it ran, and keep a receipt signed by the node.</p>
+    <div class="feats3">
+      <div class="card feat"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 2 21 7v10l-9 5-9-5V7z M3 7l9 5 9-5 M12 12v10" /></svg></span><h3>Sandboxes<br>on Demand</h3></div>
+      <div class="card feat"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l3 2 M9 2h6" /></svg></span><h3>Per-Second,<br>Budget-Capped Billing</h3></div>
+      <div class="card feat"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 2h9l4 4v16H6z M14 2v5h5 M9 14l2 2 4-4" /></svg></span><h3>A Signed Receipt<br>for Every Session</h3></div>
+    </div>
+  </div></section>
+
+  <section class="ps" id="how"><div class="wrap">
+    <span class="pill"><i></i>Choose · Deposit · Run · Settle</span>
+    <h2>How it Works</h2>
+    <p class="lead">Pick a worker, deposit once, and pay only for the seconds you use:</p>
+    <div class="steps">
+      <div class="card step"><h3>Choose a Worker</h3><p>Shell, Python or Node in the cloud, or your own machine for a free dry run.</p>
+        <div class="list">
+          <div><b>sh</b>Shell · alpine 3.20</div>
+          <div class="on"><b>py</b>Python 3.12</div>
+          <div><b>js</b>Node 22</div>
+          <div><b>~</b>Your machine (local)</div>
+        </div></div>
+      <div class="card step"><h3>Deposit to VEXA</h3><p>One USDG deposit into the vault contract funds every session.</p>
+        <div class="orb"><i></i><span>USDG</span></div></div>
+      <div class="card step"><span class="stars"></span><h3>Run by the Second</h3><p>Opening a session holds your budget. Every started second is billed.</p>
+        <div class="meter"><div class="mrow"><span>metering</span><b id="mSec">0s</b></div><div class="mbar"><i id="mBar"></i></div><div class="mrow"><span>paid</span><b id="mPaid">0.0000 USDG</b></div></div>
+        <div class="ask">Give any command…<b><svg viewBox="0 0 12 12"><path d="M6 10V2M2 6l4-4 4 4" /></svg></b></div></div>
+      <div class="card step"><span class="stars"></span><h3>Settle + Receipt</h3><p>Stopping pays the seconds used and refunds the rest.</p>
+        <div class="term"><div class="bar"><i></i><i></i><i></i></div><pre><span class="k">"receipt"</span>: {
+  <span class="k">"session"</span>: <span class="s">"0xb285…11af"</span>,
+  <span class="k">"worker"</span>: <span class="s">"python"</span>,
+  <span class="k">"seconds"</span>: <span class="n">412</span>,
+  <span class="k">"paid"</span>: <span class="s">"0.164800 USDG"</span>,
+  <span class="k">"refund"</span>: <span class="s">"1.835200 USDG"</span>,
+  <span class="k">"output"</span>: <span class="s">"sha256:084c…9cc0"</span>,
+  <span class="k">"sig"</span>: <span class="s">"YNRV…HDw=="</span></pre></div></div>
+    </div>
+  </div></section>
+
+  <section class="ps" id="provide"><div class="wrap">
+    <span class="pill"><i></i>Your agent's cloud, by the second</span>
+    <h2>What we provide?</h2>
+    <p class="lead">VEXA brings together locked-down execution, a USDG vault and a signed receipt for every session, in one engine.</p>
+    <div class="grid1">
+      <div class="card tile"><span class="stars"></span>
+        <div class="kern">
+          <span class="k" style="left:-14px;top:38px">sh</span><span class="k" style="left:44px;top:-12px">py</span>
+          <span class="k hi" style="left:70px;top:58px"><img src="/img/mark.svg" alt=""></span>
+          <span class="k" style="left:150px;top:44px">js</span><span class="k" style="left:-2px;top:124px">512M</span>
+          <span class="k" style="left:84px;top:132px">1cpu</span><span class="k" style="left:164px;top:118px">∅net</span>
+        </div>
+        <div class="txt"><h3>VEXA Kernel</h3><p>One container per session: no network, a read-only root, 512 MB and 1 CPU. Destroyed when the budget runs out.</p></div></div>
+      <div class="card tile">
+        <div class="chan">
+          <div><b>01</b>Deposit · USDG vault</div>
+          <div><b>02</b>Hold · budget 2.00</div>
+          <div class="on"><b>03</b>Exec · python main.py</div>
+          <div><b>04</b>Settle · refund 1.8352</div>
+          <div class="fade">Receipt signed</div>
+        </div>
+        <div class="txt"><h3>Session Ledger</h3><p>Deposit once, hold a budget per session, settle once. Every step lands in the node's ledger.</p></div></div>
+      <div class="card tile">
+        <div class="apps">
+          <span class="a" style="left:-18px;top:18px">CLI</span><span class="a" style="left:46px;top:6px">SDK</span><span class="a" style="left:110px;top:12px">npm</span><span class="a" style="left:174px;top:2px">{ }</span>
+          <span class="a" style="left:-6px;top:90px">$_</span><span class="a" style="left:58px;top:80px">sig</span><span class="a hi" style="left:124px;top:72px"><img src="/img/mark.svg" alt=""></span><span class="a" style="left:188px;top:82px">api</span>
+        </div>
+        <div class="txt"><h3>One-Package SDK</h3><p>The vexa command, a JS SDK and the signer in one package with no dependencies.</p></div></div>
+    </div>
+    <div class="grid2">
+      <div class="card tile tall"><div class="vterm"><div class="bar"><i></i><i></i><i></i><b>verify</b></div><pre><span class="p">$</span> vexa verify ~/.vexa/receipts/0xb285….json
+<span class="ok">✓ valid</span> · session 0xb285…11af · 1s
+  paid 0.000400 USDG
+  signed by node 0x08e7…373b
+
+<span class="p">$</span> sed -i s/0.000400/0.000001/ receipt.json
+<span class="p">$</span> vexa verify receipt.json
+<span class="bad">✗ invalid signature</span></pre></div>
+        <div class="txt"><h3>Signed Receipts</h3><p>Every session ends in a receipt: seconds, cost and a hash of the output, signed by the node that ran it.</p></div></div>
+      <div class="card tile tall">
+        <div class="code"><div class="bar"><i></i><i></i><i></i><b>agent.js</b></div><pre><span class="c-k">import</span> vexa <span class="c-k">from</span> <span class="c-s">"vexa"</span>;
+
+<span class="c-k">const</span> session = <span class="c-k">await</span> vexa.<span class="c-f">open</span>({
+  worker: <span class="c-s">"python"</span>,
+  seconds: <span class="c-n">600</span>,
+});
+<span class="c-k">const</span> out = <span class="c-k">await</span> session.<span class="c-f">exec</span>(<span class="c-s">"python main.py"</span>);
+<span class="c-k">const</span> receipt = <span class="c-k">await</span> session.<span class="c-f">stop</span>();
+
+vexa.<span class="c-f">verifyReceipt</span>(receipt); <span class="c-c">// { ok: true }</span></pre></div>
+        <div class="txt"><h3>Built for Agents</h3><p>No API key, no account. The key on your machine signs every request over HTTP.</p></div></div>
+    </div>
+  </div></section>
+
+  <section class="ps" id="pricing"><div class="wrap">
+    <span class="pill"><i></i>Pricing</span>
+    <h2>0.0004 USDG per second</h2>
+    <p class="lead">Billed per started second, computed in integers so it never rounds wrong. What you do not use goes back to your balance.</p>
+    <div class="grid2 pr">
+      <div class="card tile">
+        <table class="rates"><tbody>
+          <tr><td>10 seconds</td><td>0.004 USDG</td></tr><tr><td>1 minute</td><td>0.024 USDG</td></tr>
+          <tr><td>10 minutes</td><td>0.24 USDG</td></tr><tr><td>1 hour</td><td>1.44 USDG</td></tr>
+        </tbody></table>
+        <p class="note">Check any length with <code>vexa quote &lt;seconds&gt;</code></p></div>
+      <div class="card tile split">
+        <ul class="limits"><li><b>0.0004 – 10</b>USDG budget per session</li><li><b>3</b>open sessions per account</li><li><b>5 min</b>idle timeout</li><li><b>124</b>exit code when the budget runs out</li></ul></div>
+    </div>
+  </div></section>
+
+  <section class="ps" id="faq"><div class="wrap">
+    <span class="pill"><i></i>FAQ</span>
+    <h2>Before you deposit</h2>
+    <div class="faqgrid">
+      <div class="faq">
+        <details open><summary>Is my deposit held in custody?</summary><p>No. A deposit pays for compute on the node and cannot be withdrawn back to your wallet. Any session budget you do not use goes back to your balance.</p></details>
+        <details><summary>What does a receipt prove?</summary><p>Which node ran your session, the commands, the seconds, the cost and a sha256 of the output, all signed with the node's key. Change any field and <code>vexa verify</code> fails.</p></details>
+        <details><summary>What runs inside a sandbox?</summary><p>Shell (alpine 3.20), Python 3.12 or Node 22, with no network, a read-only root, a writable /work and /tmp, 512 MB, 1 CPU and at most 256 processes.</p></details>
+        <details><summary>Do I need an account or an API key?</summary><p>No. The CLI creates an ed25519 key at <code>~/.vexa/node.key</code>. Your account id comes from that key and every request is signed with it.</p></details>
+        <details><summary>Can I run my own node?</summary><p>Yes, the engine is MIT. A node needs a Linux server of its own with Docker, because strangers' code runs on it.</p></details>
+        <details><summary>What is $VEXA?</summary><p>The project token on Robinhood Chain. Its contract address appears on this page once it is live, and nowhere else.</p></details>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="ps" id="docs"><div class="wrap">
+    <span class="pill"><i></i>Docs</span>
+    <h2>Everything in one page</h2>
+    <p class="lead">From the first command to the HTTP API.</p>
+    <div class="docs">
+      <a class="card dl" href="/docs#quickstart"><b>01</b><h3>Quickstart</h3><p>Run a command locally in one line.</p></a>
+      <a class="card dl" href="/docs#cloud"><b>02</b><h3>Run in the cloud</h3><p>Point the CLI at a node and pay from your balance.</p></a>
+      <a class="card dl" href="/docs#fund"><b>03</b><h3>Fund your account</h3><p>Approve and deposit USDG into the vault.</p></a>
+      <a class="card dl" href="/docs#limits"><b>04</b><h3>Sandbox limits</h3><p>Memory, CPU, processes and timeouts.</p></a>
+      <a class="card dl" href="/docs#commands"><b>05</b><h3>Commands</h3><p>run, quote, receipts, verify, account.</p></a>
+      <a class="card dl" href="/docs#receipts"><b>06</b><h3>Receipts</h3><p>Fields, signature and how to verify.</p></a>
+      <a class="card dl" href="/docs#sdk"><b>07</b><h3>SDK</h3><p>open, exec and stop from JavaScript.</p></a>
+      <a class="card dl" href="/docs#api"><b>08</b><h3>HTTP API</h3><p>Signed requests, sessions and receipts.</p></a>
+    </div>
+  </div></section>
+
+  <section class="ps end" id="start"><div class="wrap">
+    <span class="pill"><i></i>Get started</span>
+    <h2>Rent your first sandbox</h2>
+    <p class="lead">Deposit once, run for ten seconds or ten hours, and get back what you did not use.</p>
+    <div class="inst"><span>$</span><code id="inst">npx vexa run -- echo hello</code><button type="button" id="copy">Copy</button></div>
+    <p class="burned" id="burned" hidden></p>
+    <div class="row"><a class="btn" href="https://github.com/vexalabs/vexa" target="_blank" rel="noopener">View on GitHub</a><a class="btn ghost" href="/fund">Fund your account</a><a class="btn ghost" href="/docs">Read the docs</a></div>
+  </div></section>
+
+  <footer class="pfooter"><div class="wrap">
+    <a class="brand2" href="/"><img src="/img/mark.svg" alt="">VEXA</a>
+    <nav><a href="#what" data-pg="what">Protocol</a><a href="#how" data-pg="how">How it works</a><a href="/docs">Docs</a><a href="https://www.npmjs.com/package/vexa" target="_blank" rel="noopener">npm</a><a href="https://github.com/vexalabs/vexa" target="_blank" rel="noopener">GitHub</a><a href="#" id="xlink" target="_blank" rel="noopener" hidden>X</a></nav>
+    <span>Per-second compute for agents · Robinhood Chain</span>
+  </div></footer>
+</div></div>
+
+
+<script type="module" src="/src/main.js?v=11"></script>
+</body>
+</html>

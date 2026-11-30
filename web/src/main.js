@@ -194,7 +194,8 @@ const POSE = {
   start:    { cam: [0.0, 2.3, 12.2], tgt: [0.0, 1.95, 0], yaw: -0.42, head: [-0.18, 0.08, 0.1], x: 2.15 },
 };
 const GLYPH = { protocol: "check", pricing: "dollar", faq: "qmark" };
-const POSES = [...document.querySelectorAll(".sec")].map((el) => POSE[el.dataset.id]);
+POSE.page = { cam: [0.0, 2.25, 11.8], tgt: [0.0, 1.95, 0], yaw: -0.5, head: [-0.22, 0.06, 0.1], x: 2.6 };
+const POSES = [...document.querySelectorAll(".sec")].map((el) => POSE[el.dataset.id]).concat(POSE.page);
 const poseAt = (p) => {
   const i = clamp(Math.floor(p), 0, POSES.length - 2), t = ease(clamp(p - i, 0, 1)), a = POSES[i], b = POSES[i + 1];
   const mix = (k) => a[k].map((v, j) => lerp(v, b[k][j], t));
@@ -239,10 +240,28 @@ function openPage(id) {
   if (!paged) { paged = true; document.body.classList.add("paged"); page.setAttribute("aria-hidden", "false"); lock = performance.now() + 900; }
   const el = id && document.getElementById(id);
   page.scrollTo({ top: el ? el.offsetTop - 20 : 0, behavior: el && page.scrollTop > 0 ? "smooth" : "auto" });
-  revealPage();
+  revealPage(); setTimeout(trackPageSection, 60);
+}
+let pageSec = "";
+const PAGE_GLYPH = { provide: "check", pricing: "dollar", faq: "qmark" };
+function setFace(next, prev) {
+  const gp = PAGE_GLYPH[prev] || (prev === "@protocol" ? "check" : null), gn = PAGE_GLYPH[next];
+  face.glyphPrev = gp || face.glyph; if (gn) face.glyph = gn;
+  if (gn && !gp) play("toQuote"); else if (gn && gp) play("swap", 1); else if (gp) play("toEyes"); else play("happy");
+}
+function trackPageSection() {
+  const mid = page.scrollTop + page.clientHeight * .45;
+  let id = "what"; for (const el of $$(".page .ps")) if (el.offsetTop <= mid) id = el.id;
+  if (id !== pageSec) { const prev = pageSec || "@" + idOf(cur); pageSec = id; setFace(id, prev); nod(.12); }
+}
+page.addEventListener("scroll", trackPageSection, { passive: true });
+function setFaceBack(gb) {
+  const gp = PAGE_GLYPH[pageSec]; face.glyphPrev = gp || face.glyph; if (gb) face.glyph = gb;
+  if (gb && !gp) play("toQuote"); else if (gb && gp) play("swap", -1); else if (gp) play("toEyes");
 }
 function closePage() {
   paged = false; document.body.classList.remove("paged"); page.setAttribute("aria-hidden", "true"); lock = performance.now() + 900;
+  const gb = GLYPH[idOf(cur)]; setFaceBack(gb); pageSec = "";
 }
 addEventListener("wheel", (e) => {
   if (Math.abs(e.deltaY) < 8) return;
@@ -400,7 +419,7 @@ let lastMove = -10;
 addEventListener("pointermove", (e) => { mouse.set((e.clientX / innerWidth) * 2 - 1, -((e.clientY / innerHeight) * 2 - 1)); lastMove = performance.now() / 1000; });
 let nodV = 0, nodX = 0;
 function nod(a) { nodV += a * 6; }
-let nextBlink = 1.5, blinkT = -1;
+let nextBlink = 1.5, blinkT = -1, waveS = 0;
 
 function size() {
   const w = innerWidth, h = innerHeight;
@@ -417,7 +436,8 @@ function frame() {
   const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
   // spring the section progress toward the current section
   const k = 11, c = 2 * Math.sqrt(k) * 1.0;
-  progV += ((cur - prog) * k - progV * c) * dt; prog += progV * dt;
+  const target = paged ? POSES.length - 1 : cur;
+  progV += ((target - prog) * k - progV * c) * dt; prog += progV * dt;
   const P = poseAt(prog);
 
   // look target: the cursor, or a slow wander once it has been still for 3.5 s
@@ -434,7 +454,8 @@ function frame() {
 
   const hero = clamp(1 - prog, 0, 1);
   // body: turn + lean toward the target
-  rig.position.x = P.x;
+  const pageMix = clamp(prog - (N - 1), 0, 1);
+  rig.position.x = lerp(P.x, 1.62 * camera.aspect, pageMix);   // ~80% across the screen in page mode
   rig.rotation.y = P.yaw + look.x * (.36 - hero * .08) + Math.sin(t * .4) * .015;
   rig.rotation.x = -look.y * .045;
   rig.rotation.z = -look.x * .035 - lookV.x * .006;
@@ -449,7 +470,7 @@ function frame() {
   }
   // arms swing a little against the turn
   if (parts.ArmL) { parts.ArmL.rotation.x = Math.sin(t * .9) * .05 + lookV.x * .02; parts.ArmL.rotation.z = -look.x * .06; }
-  const wave = clamp(prog - (N - 2), 0, 1);                                // last section: the right arm comes up and waves
+  waveS += ((pageSec === "start" && paged ? 1 : 0) - waveS) * (1 - Math.exp(-dt * 5)); const wave = waveS;                                // last section: the right arm comes up and waves
   if (parts.ArmR) { parts.ArmR.rotation.x = Math.sin(t * .9 + 1.4) * .05 - lookV.x * .02; parts.ArmR.rotation.z = -look.x * .06 + wave * (2.5 + Math.sin(t * 7) * .28); }
   if (parts.Robot) parts.Robot.position.y = Math.sin(t * 1.3) * .012;
 
@@ -458,7 +479,7 @@ function frame() {
   if (blinkT >= 0) { blinkT += dt; face.blink = Math.sin(clamp(blinkT / .22, 0, 1) * Math.PI); if (blinkT > .22) { blinkT = -1; face.blink = 0; nextBlink = t + 2 + Math.random() * 3.5; } }
   drawFace(dt);
 
-  if (!paged || canvas.style.opacity !== "0") renderer.render(scene, camera);
+  renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }
 

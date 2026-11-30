@@ -53,7 +53,7 @@ const under = new THREE.PointLight("#7a5cff", 0, 6, 2); under.position.set(0, 2.
 const SC = document.createElement("canvas"); SC.width = 640; SC.height = 516;
 const sx = SC.getContext("2d");
 const screenTex = new THREE.CanvasTexture(SC); screenTex.colorSpace = THREE.SRGBColorSpace; screenTex.anisotropy = 4; screenTex.flipY = false;
-const face = { mode: "eyes", blink: 0, look: new THREE.Vector2(), anim: null, glyph: "check" };
+const face = { mode: "eyes", blink: 0, look: new THREE.Vector2(), anim: null, glyph: "check", glyphPrev: "check" };
 const easeOutBack = (x) => { const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
 const sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 function play(kind, dir = 1) {
@@ -71,10 +71,13 @@ function eyes(scale = 1, open = 1, happy = 0) {
     else { sx.beginPath(); sx.ellipse(cx, cy, r, r * open, 0, 0, Math.PI * 2); sx.fill(); }
   }
 }
-function quote(scale = 1, ox = 0, alpha = 1, rot = 0) {
+function quote(scale = 1, ox = 0, alpha = 1, rot = 0, g = face.glyph) {
   if (scale <= .01 || alpha <= .01) return;
   sx.save(); sx.globalAlpha = alpha; sx.translate(ox + face.look.x * 14, -face.look.y * 10); sx.rotate(rot); sx.scale(scale, scale);
-  if (face.glyph === "check") {                                  // protocol section: a bold tick (signed / verified)
+  if (g === "dollar" || g === "qmark") {                         // pricing: $, faq: ?
+    sx.font = "600 250px \"General Sans\", Arial, sans-serif"; sx.textAlign = "center"; sx.textBaseline = "middle"; sx.fillText(g === "dollar" ? "$" : "?", 0, 12); sx.restore(); return;
+  }
+  if (g === "check") {                                  // protocol section: a bold tick (signed / verified)
     sx.lineWidth = 40; sx.lineCap = "round"; sx.lineJoin = "round"; sx.strokeStyle = "#fff";
     sx.beginPath(); sx.moveTo(-96, 2); sx.lineTo(-30, 66); sx.lineTo(100, -76); sx.stroke(); sx.restore(); return;
   }
@@ -112,12 +115,12 @@ function drawFace(dt) {
     flash = Math.max(0, 1 - Math.abs(x - .4) * 6); scan = sm(.3, .62, x);
     if (x > .42) quote(easeOutBack(sm(.42, .95, x)), 0, sm(.42, .55, x), (1 - sm(.42, .95, x)) * -.35);
   } else if (A.kind === "toEyes") {                 // quote shrinks to a point, eyes spring open
-    if (x < .45) quote(1 - sm(0, .42, x), 0, 1 - sm(.25, .42, x), sm(0, .42, x) * .5);
+    if (x < .45) quote(1 - sm(0, .42, x), 0, 1 - sm(.25, .42, x), sm(0, .42, x) * .5, face.glyphPrev);
     flash = Math.max(0, 1 - Math.abs(x - .45) * 7);
     if (x > .45) eyes(1, Math.min(1.25, easeOutBack(sm(.45, .9, x))));
   } else if (A.kind === "swap") {                   // old quote slides out, scanline, new one slides in from the other side
     const d = A.dir;
-    if (x < .45) quote(1, -d * 420 * sm(0, .45, x) ** 2, 1 - sm(.2, .45, x));
+    if (x < .45) quote(1, -d * 420 * sm(0, .45, x) ** 2, 1 - sm(.2, .45, x), 0, face.glyphPrev);
     scan = sm(.25, .7, x);
     if (x > .4) quote(1, d * 420 * (1 - easeOutBack(sm(.4, 1, x))), sm(.4, .6, x));
   } else if (A.kind === "happy") {                  // ^ ^ then back to round eyes
@@ -181,12 +184,17 @@ new GLTFLoader().setDRACOLoader(draco).load("/models/robot.glb?v=2", (gltf) => {
 
 /* ---------- section poses ---------- */
 // cam: camera position, tgt: look-at, yaw: robot turn, head: [yaw, pitch, roll] base pose, x: robot shift
-const POSES = [
-  { cam: [2.4, 3.7, 13.6], tgt: [0.3, 1.9, 0], yaw: -0.62, head: [-0.34, 0.3, 0.2], x: 0.15 },
-  { cam: [0.0, 2.9, 8.1], tgt: [0.0, 3.02, 0], yaw: 0.0, head: [0, 0, 0], x: 0 },
-  { cam: [0.0, 2.62, 7.9], tgt: [0.0, 2.66, 0], yaw: 0.06, head: [0.06, 0.02, 0], x: 0 },
-  { cam: [0.0, 2.3, 12.2], tgt: [0.0, 1.95, 0], yaw: -0.42, head: [-0.18, 0.08, 0.1], x: 2.15 },
-];
+const POSE = {
+  intro:    { cam: [2.4, 3.7, 13.6], tgt: [0.3, 1.9, 0], yaw: -0.62, head: [-0.34, 0.3, 0.2], x: 0.15 },
+  product:  { cam: [0.0, 2.9, 8.1], tgt: [0.0, 3.02, 0], yaw: 0.0, head: [0, 0, 0], x: 0 },
+  how:      { cam: [0.0, 2.3, 12.6], tgt: [0.0, 1.95, 0], yaw: -0.45, head: [-0.2, 0.06, 0.1], x: 2.35 },
+  protocol: { cam: [0.0, 2.62, 7.9], tgt: [0.0, 2.66, 0], yaw: 0.06, head: [0.06, 0.02, 0], x: 0 },
+  pricing:  { cam: [0.0, 2.3, 12.6], tgt: [0.0, 1.95, 0], yaw: 0.45, head: [0.2, 0.06, -0.1], x: -2.35 },
+  faq:      { cam: [0.0, 2.55, 10.4], tgt: [0.0, 2.35, 0], yaw: -0.4, head: [-0.16, 0.12, 0.08], x: 2.1 },
+  start:    { cam: [0.0, 2.3, 12.2], tgt: [0.0, 1.95, 0], yaw: -0.42, head: [-0.18, 0.08, 0.1], x: 2.15 },
+};
+const GLYPH = { protocol: "check", pricing: "dollar", faq: "qmark" };
+const POSES = [...document.querySelectorAll(".sec")].map((el) => POSE[el.dataset.id]);
 const poseAt = (p) => {
   const i = clamp(Math.floor(p), 0, POSES.length - 2), t = ease(clamp(p - i, 0, 1)), a = POSES[i], b = POSES[i + 1];
   const mix = (k) => a[k].map((v, j) => lerp(v, b[k][j], t));
@@ -196,23 +204,33 @@ const poseAt = (p) => {
 /* =================================================================== section control */
 const secs = $$(".sec");
 const N = secs.length;
-let cur = Math.min(N - 1, +(Q.get("s") || 0)), lock = 0, prog = cur, progV = 0;
+let cur = clamp(Q.has("s") ? (isNaN(+Q.get("s")) ? secs.findIndex((el) => el.dataset.id === Q.get("s")) : +Q.get("s")) : 0, 0, N - 1), lock = 0, prog = cur, progV = 0;
+const idOf = (n) => secs[n].dataset.id;
+const indexOf = (id) => secs.findIndex((el) => el.dataset.id === id);
 function go(n) {
   n = clamp(n, 0, N - 1); if (n === cur || performance.now() < lock) return;
   const prev = cur; cur = n; lock = performance.now() + 1400;
   secs[prev].classList.remove("on"); secs[prev].classList.add("leave");
   setTimeout(() => secs[prev].classList.remove("leave"), 700);
   setTimeout(() => enter(n), 620);
-  document.body.dataset.s = n;
-  $("#raillabel").style.opacity = 0;
-  setTimeout(() => { $("#raillabel").textContent = secs[n].dataset.label; $("#raillabel").style.opacity = 1; }, 300);
-  if (n === 2) play("toQuote"); else if (prev === 2) play("toEyes"); else play("happy");
+  document.body.dataset.s = idOf(n);
+  paintRail(n);
+  // face: glyph sections show an icon, the rest show eyes
+  const gp = GLYPH[idOf(prev)], gn = GLYPH[idOf(n)];
+  face.glyphPrev = gp || face.glyph;
+  if (gn) face.glyph = gn;
+  if (gn && !gp) play("toQuote"); else if (gn && gp) play("swap", n > prev ? 1 : -1); else if (gp) play("toEyes"); else play("happy");
 }
 function enter(n) {
   secs[n].classList.add("on");
-  if (n === 1) scrambleAll(["#s1"]);
-  if (n === 3) scrambleAll(["#s3"]);
+  scrambleAll();
 }
+function paintRail(n) {
+  const l = $("#raillabel"); l.style.opacity = 0;
+  setTimeout(() => { l.textContent = secs[n].dataset.label; l.style.opacity = 1; }, 300);
+  $$("#dots i").forEach((d, i) => d.classList.toggle("on", i === n));
+}
+$("#dots").innerHTML = secs.map(() => "<i></i>").join("");
 addEventListener("wheel", (e) => { if (Math.abs(e.deltaY) > 8) go(cur + Math.sign(e.deltaY)); }, { passive: true });
 let ty = null;
 addEventListener("touchstart", (e) => { ty = e.touches[0].clientY; }, { passive: true });
@@ -220,16 +238,15 @@ addEventListener("touchend", (e) => { if (ty === null) return; const d = ty - e.
 addEventListener("keydown", (e) => {
   if (["ArrowDown", "PageDown", " "].includes(e.key)) go(cur + 1);
   if (["ArrowUp", "PageUp"].includes(e.key)) go(cur - 1);
-  if (cur === 2 && e.key === "ArrowRight") review(1);
-  if (cur === 2 && e.key === "ArrowLeft") review(-1);
+  if (idOf(cur) === "protocol" && e.key === "ArrowRight") review(1);
+  if (idOf(cur) === "protocol" && e.key === "ArrowLeft") review(-1);
 });
 $("#scrollbtn").addEventListener("click", (e) => { e.preventDefault(); go(1); });
-$$("[data-go]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); lock = 0; go(+a.dataset.go); }));
+$$("[data-go]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); lock = 0; go(indexOf(a.dataset.go)); }));
 $("#annx").addEventListener("click", () => document.body.classList.add("noann"));
 
-// mark reveal targets (staggered)
-const REVEAL = { 0: [".prompt", ".feats", ".kick", ".w1", ".w2", ".hsub", ".ca", ".scroll"], 1: [".tabs", ".tabtext", ".dd", ".cli"], 2: [".rtop", ".rq", ".try", ".arrows", ".rnext"], 3: [".start", ".receipt", ".foot"] };
-for (const [i, list] of Object.entries(REVEAL)) list.forEach((s, k) => { const el = secs[i].querySelector(s); if (el) { el.classList.add("rv"); el.style.transitionDelay = `${k * 70}ms`; } });
+// every direct child of a section rises in when the section opens (staggered)
+secs.forEach((sec) => [...sec.children].forEach((el, k) => { el.classList.add("rv"); el.style.transitionDelay = `${k * 70}ms`; }));
 
 /* ---------- hero: prompt typing ---------- */
 const PROMPTS = ["vexa run --budget 2.00 -- python scraper.py", "vexa run --worker node --cloud -- node build.js", "vexa quote 600", "vexa verify 0x7f3a…c21e", "vexa account --cloud"];
@@ -247,14 +264,14 @@ const PROMPTS = ["vexa run --budget 2.00 -- python scraper.py", "vexa run --work
 
 /* ---------- how it works: sliding tabs ---------- */
 const TABS = [
-  ["Choose a worker", "STEP 01", "Pick a sandbox: shell (alpine 3.20), python 3.12 or node 22. Or run the command on your own machine."],
-  ["Deposit USDG", "STEP 02", "One USDG deposit into the vault contract funds every session. The node credits it after 3 confirmations."],
-  ["Run by the second", "STEP 03", "Opening a session holds the budget. The sandbox is billed per started second and stops when the budget runs out."],
-  ["Settle + receipt", "STEP 04", "Stopping pays the seconds used and returns the rest, with a receipt signed by the node that ran it."],
-  ["Locked-down sandbox", "KERNEL", "No network, a read-only root, 512 MB of memory, 1 CPU and at most 256 processes. Wiped when the session ends."],
-  ["No API key", "AUTH", "Your account is the ed25519 key on your machine. Every request is signed with it, so there is nothing to leak."],
-  ["CLI, SDK and MCP", "TOOLS", "One package with no dependencies: the vexa command, a JS SDK and a signer your agent can call."],
-  ["Verify anywhere", "RECEIPTS", "vexa verify checks the signature. Change any field of a receipt and the check fails."],
+  ["Python sandbox", "PYTHON 3.12", "python:3.12-slim in its own container. Bring a script, get the output and a signed receipt."],
+  ["Node sandbox", "NODE 22", "node:22-slim for build steps, scrapers and agent tools written in JavaScript."],
+  ["Shell sandbox", "ALPINE 3.20", "A plain shell for quick commands, with the same limits and the same per-second billing."],
+  ["Local mode", "YOUR MACHINE", "Without --cloud the command runs on your own machine. Seconds are metered and signed, and no money moves."],
+  ["Budget cap", "SAFETY", "When a session's budget runs out the sandbox is destroyed and the command exits with code 124."],
+  ["Idle timeout", "SAFETY", "A sandbox nobody uses closes after 5 minutes, and the rest of its budget goes back to your balance."],
+  ["CLI", "vexa", "run, quote, receipts, verify, account and whoami. Every run exits with the command's own exit code."],
+  ["SDK", "npm install vexa", "open, exec and stop: a metered session in four lines from any Node 18 script or agent."],
 ];
 const track = $("#track");
 const tabEls = TABS.map(([t], i) => { const d = document.createElement("div"); d.innerHTML = `<span class="n">${String(i + 1).padStart(2, "0")}</span><span class="t">${t.toUpperCase()}</span>`; track.appendChild(d); return d; });
@@ -266,7 +283,7 @@ function placeTabs() {
   setTimeout(() => { $("#tabk").textContent = TABS[tab][1]; $("#tabt").textContent = TABS[tab][2]; tt.classList.remove("swapping"); }, 260);
 }
 placeTabs(); addEventListener("resize", placeTabs);
-setInterval(() => { if (cur !== 1) return; tab = (tab + 1) % TABS.length; placeTabs(); nod(.06); if (!face.anim) play("happy"); }, 3200);
+setInterval(() => { if (idOf(cur) !== "product") return; tab = (tab + 1) % TABS.length; placeTabs(); nod(.06); if (!face.anim) play("happy"); }, 3200);
 
 // the CLI card types a session, meters it and settles, then loops
 (async function cliLoop() {
@@ -274,7 +291,7 @@ setInterval(() => { if (cur !== 1) return; tab = (tab + 1) % TABS.length; placeT
   const meter = (n) => { const f = Math.round(n / 412 * 12); return `<span class="warm">⧗</span> ${n >= 412 ? "metered " : "metering"}  ${String(n).padStart(3, " ")}s  <span class="ok">${"█".repeat(f)}</span><span class="dim">${"░".repeat(12 - f)}</span>  ${(n * .0004).toFixed(4)} USDG`; };
   const cmd = "vexa run --budget 2.00 -- python scraper.py";
   for (;;) {
-    if (cur !== 1) { await wait(400); continue; }
+    if (idOf(cur) !== "product") { await wait(400); continue; }
     let out = [];
     for (let i = 0; i <= cmd.length; i++) { el.innerHTML = `<span class="p">$</span> <span class="wt">${cmd.slice(0, i)}</span><span class="cur"></span>`; await wait(reduce ? 0 : 24 + Math.random() * 30); }
     out.push(`<span class="p">$</span> <span class="wt">${cmd}</span>`); await wait(380);
@@ -297,7 +314,7 @@ function scramble(el) {
     if (f >= total) { clearInterval(el._t); el.textContent = final; }
   }, 38);
 }
-function scrambleAll(scope) { $$(`.sec.on [data-scramble]`).forEach((el, i) => setTimeout(() => scramble(el), i * 160)); }
+function scrambleAll() { $$(`.sec.on [data-scramble]`).forEach((el, i) => setTimeout(() => scramble(el), i * 160)); }
 
 /* ---------- protocol: what VEXA provides ---------- */
 const FEATS = [
@@ -394,7 +411,7 @@ function frame() {
   }
   // arms swing a little against the turn
   if (parts.ArmL) { parts.ArmL.rotation.x = Math.sin(t * .9) * .05 + lookV.x * .02; parts.ArmL.rotation.z = -look.x * .06; }
-  const wave = clamp(prog - 2, 0, 1);                                // last section: the right arm comes up and waves
+  const wave = clamp(prog - (N - 2), 0, 1);                                // last section: the right arm comes up and waves
   if (parts.ArmR) { parts.ArmR.rotation.x = Math.sin(t * .9 + 1.4) * .05 - lookV.x * .02; parts.ArmR.rotation.z = -look.x * .06 + wave * (2.5 + Math.sin(t * 7) * .28); }
   if (parts.Robot) parts.Robot.position.y = Math.sin(t * 1.3) * .012;
 
@@ -408,8 +425,8 @@ function frame() {
 }
 
 /* ---------- start ---------- */
-document.body.dataset.s = cur;
+document.body.dataset.s = idOf(cur); paintRail(cur);
 $("#raillabel").textContent = secs[cur].dataset.label;
 setTimeout(() => enter(cur), 150);
-if (cur === 2) face.mode = "quote"; else play("power");
+if (GLYPH[idOf(cur)]) { face.glyph = GLYPH[idOf(cur)]; face.mode = "quote"; } else play("power");
 requestAnimationFrame(frame);

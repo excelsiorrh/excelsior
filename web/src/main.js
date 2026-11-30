@@ -75,7 +75,7 @@ function quote(scale = 1, ox = 0, alpha = 1, rot = 0, g = face.glyph) {
   if (scale <= .01 || alpha <= .01) return;
   sx.save(); sx.globalAlpha = alpha; sx.translate(ox + face.look.x * 14, -face.look.y * 10); sx.rotate(rot); sx.scale(scale, scale);
   if (g === "dollar" || g === "qmark") {                         // pricing: $, faq: ?
-    sx.font = "600 250px \"General Sans\", Arial, sans-serif"; sx.textAlign = "center"; sx.textBaseline = "middle"; sx.fillText(g === "dollar" ? "$" : "?", 0, 12); sx.restore(); return;
+    sx.font = "500 250px \"Switzer\", Arial, sans-serif"; sx.textAlign = "center"; sx.textBaseline = "middle"; sx.fillText(g === "dollar" ? "$" : "?", 0, 12); sx.restore(); return;
   }
   if (g === "check") {                                  // protocol section: a bold tick (signed / verified)
     sx.lineWidth = 40; sx.lineCap = "round"; sx.lineJoin = "round"; sx.strokeStyle = "#fff";
@@ -194,8 +194,7 @@ const POSE = {
   start:    { cam: [0.0, 2.3, 12.2], tgt: [0.0, 1.95, 0], yaw: -0.42, head: [-0.18, 0.08, 0.1], x: 2.15 },
 };
 const GLYPH = { protocol: "check", pricing: "dollar", faq: "qmark" };
-POSE.page = { cam: [0.0, 2.25, 11.8], tgt: [0.0, 1.95, 0], yaw: -0.5, head: [-0.22, 0.06, 0.1], x: 2.6 };
-const POSES = [...document.querySelectorAll(".sec")].map((el) => POSE[el.dataset.id]).concat(POSE.page);
+const POSES = [...document.querySelectorAll(".sec")].map((el) => POSE[el.dataset.id]);
 const poseAt = (p) => {
   const i = clamp(Math.floor(p), 0, POSES.length - 2), t = ease(clamp(p - i, 0, 1)), a = POSES[i], b = POSES[i + 1];
   const mix = (k) => a[k].map((v, j) => lerp(v, b[k][j], t));
@@ -209,7 +208,6 @@ let cur = clamp(Q.has("s") ? (isNaN(+Q.get("s")) ? secs.findIndex((el) => el.dat
 const idOf = (n) => secs[n].dataset.id;
 const indexOf = (id) => secs.findIndex((el) => el.dataset.id === id);
 function go(n) {
-  if (n >= N) return openPage();
   n = clamp(n, 0, N - 1); if (n === cur || performance.now() < lock) return;
   const prev = cur; cur = n; lock = performance.now() + 1400;
   secs[prev].classList.remove("on"); secs[prev].classList.add("leave");
@@ -233,65 +231,22 @@ function paintRail(n) {
   $$("#dots i").forEach((d, i) => d.classList.toggle("on", i === n));
 }
 $("#dots").innerHTML = secs.map(() => "<i></i>").join("");
-/* ---------- the selling page: a normal scrolling document after the robot sections ---------- */
-const page = $("#page");
-let paged = false;
-function openPage(id) {
-  if (!paged) { paged = true; document.body.classList.add("paged"); page.setAttribute("aria-hidden", "false"); lock = performance.now() + 900; }
-  const el = id && document.getElementById(id);
-  page.scrollTo({ top: el ? el.offsetTop - 20 : 0, behavior: el && page.scrollTop > 0 ? "smooth" : "auto" });
-  revealPage(); setTimeout(trackPageSection, 60);
-}
-let pageSec = "";
-const PAGE_GLYPH = { provide: "check", pricing: "dollar", faq: "qmark" };
-function setFace(next, prev) {
-  const gp = PAGE_GLYPH[prev] || (prev === "@protocol" ? "check" : null), gn = PAGE_GLYPH[next];
-  face.glyphPrev = gp || face.glyph; if (gn) face.glyph = gn;
-  if (gn && !gp) play("toQuote"); else if (gn && gp) play("swap", 1); else if (gp) play("toEyes"); else play("happy");
-}
-function trackPageSection() {
-  const mid = page.scrollTop + page.clientHeight * .45;
-  let id = "what"; for (const el of $$(".page .ps")) if (el.offsetTop <= mid) id = el.id;
-  if (id !== pageSec) { const prev = pageSec || "@" + idOf(cur); pageSec = id; setFace(id, prev); nod(.12); }
-}
-page.addEventListener("scroll", trackPageSection, { passive: true });
-function setFaceBack(gb) {
-  const gp = PAGE_GLYPH[pageSec]; face.glyphPrev = gp || face.glyph; if (gb) face.glyph = gb;
-  if (gb && !gp) play("toQuote"); else if (gb && gp) play("swap", -1); else if (gp) play("toEyes");
-}
-function closePage() {
-  paged = false; document.body.classList.remove("paged"); page.setAttribute("aria-hidden", "true"); lock = performance.now() + 900;
-  const gb = GLYPH[idOf(cur)]; setFaceBack(gb); pageSec = "";
-}
-addEventListener("wheel", (e) => {
-  if (Math.abs(e.deltaY) < 8) return;
-  if (paged) { if (page.scrollTop <= 0 && e.deltaY < 0 && performance.now() > lock) closePage(); return; }
-  go(cur + Math.sign(e.deltaY));
-}, { passive: true });
+addEventListener("wheel", (e) => { if (Math.abs(e.deltaY) > 8) go(cur + Math.sign(e.deltaY)); }, { passive: true });
 let ty = null;
 addEventListener("touchstart", (e) => { ty = e.touches[0].clientY; }, { passive: true });
-addEventListener("touchend", (e) => {
-  if (ty === null) return; const d = ty - e.changedTouches[0].clientY; ty = null;
-  if (paged) { if (page.scrollTop <= 0 && d < -40 && performance.now() > lock) closePage(); return; }
-  if (Math.abs(d) > 40) go(cur + Math.sign(d));
-});
+addEventListener("touchend", (e) => { if (ty === null) return; const d = ty - e.changedTouches[0].clientY; if (Math.abs(d) > 40) go(cur + Math.sign(d)); ty = null; });
 addEventListener("keydown", (e) => {
-  if (paged) { if (["ArrowUp", "PageUp"].includes(e.key) && page.scrollTop <= 0) closePage(); return; }
   if (["ArrowDown", "PageDown", " "].includes(e.key)) go(cur + 1);
   if (["ArrowUp", "PageUp"].includes(e.key)) go(cur - 1);
   if (idOf(cur) === "protocol" && e.key === "ArrowRight") review(1);
   if (idOf(cur) === "protocol" && e.key === "ArrowLeft") review(-1);
 });
 $("#scrollbtn").addEventListener("click", (e) => { e.preventDefault(); go(1); });
-$$("[data-pg]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); openPage(a.dataset.pg); }));
-$(".brand").addEventListener("click", (e) => { e.preventDefault(); if (paged) closePage(); lock = 0; go(0); });
+$$("[data-go]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); lock = 0; go(indexOf(a.dataset.go)); }));
 $("#annx").addEventListener("click", () => document.body.classList.add("noann"));
 
 // every direct child of a section rises in when the section opens (staggered)
 secs.forEach((sec) => [...sec.children].forEach((el, k) => { el.classList.add("rv"); el.style.transitionDelay = `${k * 70}ms`; }));
-const io = new IntersectionObserver((es) => es.forEach((x) => { if (x.isIntersecting) { x.target.classList.add("in"); io.unobserve(x.target); } }), { root: page, threshold: .12 });
-function revealPage() { $$(".page .pill, .page h2, .page .lead, .page .card, .page .inst, .page .row, .page .wave").forEach((el) => { if (!el.classList.contains("in")) io.observe(el); }); }
-$$(".page .steps .card, .page .grid1 .card, .page .grid2 .card, .page .feats3 .card, .page .docs .card").forEach((el) => { el.style.transitionDelay = `${[...el.parentNode.children].indexOf(el) * 80}ms`; });
 
 /* ---------- hero: prompt typing ---------- */
 const PROMPTS = ["vexa run --budget 2.00 -- python scraper.py", "vexa run --worker node --cloud -- node build.js", "vexa quote 600", "vexa verify 0x7f3a…c21e", "vexa account --cloud"];
@@ -389,26 +344,14 @@ paintReview(false);
 
 /* ---------- get started: copy line + a real receipt from the engine ---------- */
 const RECEIPT = { v: 1, mode: "local", session: "0xb285c65f…6449311af", worker: "node", seconds: 1, rate: "0.000400 USDG/s", budget: "0.050000 USDG", paid: "0.000400 USDG", refund: "0.049600 USDG", status: "completed", settlement: "simulated", output: "sha256:084c799c…a19839cc0", node: { id: "0x08e72851…464a373b" }, sig: "YNRVT32N…6QmHDw==" };
-if ($("#rcpt")) $("#rcpt").innerHTML = JSON.stringify(RECEIPT, null, 2).replace(/"([a-z]+)":/g, '<span class="k">"$1"</span>:').replace(/: "([^"]*)"/g, ': <span class="s">"$1"</span>').replace(/: (\d+)/g, ': <span class="n">$1</span>');
+$("#rcpt").innerHTML = JSON.stringify(RECEIPT, null, 2).replace(/"([a-z]+)":/g, '<span class="k">"$1"</span>:').replace(/: "([^"]*)"/g, ': <span class="s">"$1"</span>').replace(/: (\d+)/g, ': <span class="n">$1</span>');
 $("#copy").addEventListener("click", () => navigator.clipboard?.writeText($("#inst").textContent).then(() => { $("#copy").textContent = "Copied"; setTimeout(() => ($("#copy").textContent = "Copy"), 1500); }).catch(() => {}));
-
-/* ---------- page: the live meter in "Run by the Second" ---------- */
-(function meterLoop() {
-  let n = 0;
-  setInterval(() => {
-    if (!paged) return;
-    n = n >= 412 ? 0 : n + 4;
-    $("#mSec").textContent = n + "s"; $("#mPaid").textContent = (n * .0004).toFixed(4) + " USDG"; $("#mBar").style.width = (n / 412 * 100) + "%";
-  }, 60);
-})();
 
 /* ---------- token: the CA shows once it is saved in /studio ---------- */
 fetch("/api/token").then((r) => (r.ok ? r.json() : null)).then((t) => {
   if (!t || !t.live || !t.ca) return;
   $("#caAddr").textContent = t.ca.slice(0, 6) + "…" + t.ca.slice(-4); $("#caAddr").title = t.ca; $("#caBuy").href = t.buy; $("#ca").hidden = false;
   $("#caCopy").onclick = () => navigator.clipboard?.writeText(t.ca).then(() => { $("#caCopy").textContent = "Copied"; setTimeout(() => ($("#caCopy").textContent = "Copy"), 1500); });
-  const n = Number(t.deadBalance || t.totals?.burned || 0);                 // like the original: tokens at the dead address
-  if (n > 0) { const last = (t.burns || [])[0]; const el = $("#burned"); el.innerHTML = `<b>${Math.round(n).toLocaleString("en-US")} $${t.symbol}</b> burned for good` + (last ? ` · last burn <a href="${t.explorer}/tx/${last.burnTx}" target="_blank" rel="noopener">${last.burnTx.slice(0, 10)}…</a>` : ""); el.hidden = false; }
 }).catch(() => {});
 
 /* =================================================================== robot motion */
@@ -419,7 +362,7 @@ let lastMove = -10;
 addEventListener("pointermove", (e) => { mouse.set((e.clientX / innerWidth) * 2 - 1, -((e.clientY / innerHeight) * 2 - 1)); lastMove = performance.now() / 1000; });
 let nodV = 0, nodX = 0;
 function nod(a) { nodV += a * 6; }
-let nextBlink = 1.5, blinkT = -1, waveS = 0;
+let nextBlink = 1.5, blinkT = -1;
 
 function size() {
   const w = innerWidth, h = innerHeight;
@@ -436,8 +379,7 @@ function frame() {
   const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
   // spring the section progress toward the current section
   const k = 11, c = 2 * Math.sqrt(k) * 1.0;
-  const target = paged ? POSES.length - 1 : cur;
-  progV += ((target - prog) * k - progV * c) * dt; prog += progV * dt;
+  progV += ((cur - prog) * k - progV * c) * dt; prog += progV * dt;
   const P = poseAt(prog);
 
   // look target: the cursor, or a slow wander once it has been still for 3.5 s
@@ -454,8 +396,7 @@ function frame() {
 
   const hero = clamp(1 - prog, 0, 1);
   // body: turn + lean toward the target
-  const pageMix = clamp(prog - (N - 1), 0, 1);
-  rig.position.x = lerp(P.x, 1.62 * camera.aspect, pageMix);   // ~80% across the screen in page mode
+  rig.position.x = P.x;
   rig.rotation.y = P.yaw + look.x * (.36 - hero * .08) + Math.sin(t * .4) * .015;
   rig.rotation.x = -look.y * .045;
   rig.rotation.z = -look.x * .035 - lookV.x * .006;
@@ -470,7 +411,7 @@ function frame() {
   }
   // arms swing a little against the turn
   if (parts.ArmL) { parts.ArmL.rotation.x = Math.sin(t * .9) * .05 + lookV.x * .02; parts.ArmL.rotation.z = -look.x * .06; }
-  waveS += ((pageSec === "start" && paged ? 1 : 0) - waveS) * (1 - Math.exp(-dt * 5)); const wave = waveS;                                // last section: the right arm comes up and waves
+  const wave = clamp(prog - (N - 2), 0, 1);                                // last section: the right arm comes up and waves
   if (parts.ArmR) { parts.ArmR.rotation.x = Math.sin(t * .9 + 1.4) * .05 - lookV.x * .02; parts.ArmR.rotation.z = -look.x * .06 + wave * (2.5 + Math.sin(t * 7) * .28); }
   if (parts.Robot) parts.Robot.position.y = Math.sin(t * 1.3) * .012;
 
@@ -483,12 +424,42 @@ function frame() {
   requestAnimationFrame(frame);
 }
 
+/* ---------- title frames: chamfered gradient outlines like the reference (SVG, sized to each word) ---------- */
+function frameTitles() {
+  document.querySelectorAll(".w").forEach((el, i) => {
+    el.querySelector("svg.fr")?.remove();
+    const w = el.offsetWidth, h = el.offsetHeight, c = Math.min(14, h * .18), s = 2.2;
+    const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("class", "fr"); svg.setAttribute("width", w + 4); svg.setAttribute("height", h + 4); svg.setAttribute("viewBox", `-2 -2 ${w + 4} ${h + 4}`);
+    const id = "fg" + i;
+    const top = el.classList.contains("w1");
+    // first word: top edge cyan > blue > violet with a chamfered top-left; bottom edge yellow > orange > red rising at the right
+    // second word: left edge green > yellow, chamfered bottom-left, bottom yellow > orange, right edge red up to a chamfered top-right
+    const grads = top
+      ? [[`${id}a`, 0, 0, 1, 0, [["#3ee0c8", 0], ["#3ccfff", .25], ["#4a58d6", .6], ["#6a3fd0", 1]]], [`${id}b`, 0, 0, 1, 0, [["#cbb02a", 0], ["#d4682f", .6], ["#c9463a", 1]]]]
+      : [[`${id}a`, 0, 0, 1, 1, [["#3ee0c8", 0], ["#93c95a", .35], ["#cbb02a", .6], ["#d4682f", .8], ["#c9463a", 1]]]];
+    const defs = document.createElementNS(ns, "defs");
+    for (const [gid, x1, y1, x2, y2, stops] of grads) {
+      const g = document.createElementNS(ns, "linearGradient"); g.id = gid; g.setAttribute("x1", x1); g.setAttribute("y1", y1); g.setAttribute("x2", x2); g.setAttribute("y2", y2);
+      for (const [col, o] of stops) { const st = document.createElementNS(ns, "stop"); st.setAttribute("offset", o); st.setAttribute("stop-color", col); g.appendChild(st); }
+      defs.appendChild(g);
+    }
+    svg.appendChild(defs);
+    const path = (d, gid) => { const p = document.createElementNS(ns, "path"); p.setAttribute("d", d); p.setAttribute("fill", "none"); p.setAttribute("stroke", `url(#${gid})`); p.setAttribute("stroke-width", s); p.setAttribute("stroke-linejoin", "round"); svg.appendChild(p); };
+    if (top) {
+      path(`M0 ${h * .62} L0 ${c} L${c} 0 L${w * 1.0} 0`, `${id}a`);
+      path(`M${w * .38} ${h} L${w - c} ${h} L${w} ${h - c}`, `${id}b`);
+    } else {
+      path(`M0 0 L0 ${h - c} L${c} ${h} L${w} ${h} L${w} ${c} L${w - c} 0`, `${id}a`);
+    }
+    el.appendChild(svg);
+  });
+}
+document.fonts.ready.then(frameTitles); addEventListener("resize", frameTitles);
+
 /* ---------- start ---------- */
 document.body.dataset.s = idOf(cur); paintRail(cur);
 $("#raillabel").textContent = secs[cur].dataset.label;
 setTimeout(() => enter(cur), 150);
-// ?glyph=check|dollar|qmark|eyes forces the face (used to render card art)
-if (Q.get("glyph")) { if (Q.get("glyph") === "eyes") delete GLYPH[idOf(cur)]; else GLYPH[idOf(cur)] = Q.get("glyph"); }
-if (Q.has("bare")) document.body.classList.add("bare");
 if (GLYPH[idOf(cur)]) { face.glyph = GLYPH[idOf(cur)]; face.mode = "quote"; } else play("power");
 requestAnimationFrame(frame);

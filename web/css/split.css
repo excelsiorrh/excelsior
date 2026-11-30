@@ -178,3 +178,8 @@ h2:has(.gb) { display: flex; flex-direction: column; align-items: flex-start; ga
 .stack span { display: block; margin-bottom: 12px; }
 .stack ul { -webkit-mask: linear-gradient(90deg, #000 75%, transparent); mask: linear-gradient(90deg, #000 75%, transparent); }
 .stack > div { overflow: hidden; }
+
+/* no rails */
+.rails { display: none; }
+.stack > div { border-top: 0; }
+.nav.solid { border-color: transparent; }

@@ -193,15 +193,14 @@ const nod = (a) => { nodV += a * 6; };
 
 // where the robot stands, as screen fractions: fx = centre x, fy = centre y, fh = robot height / viewport height
 function placement(dock) {
-  const narrow = innerWidth < 760;
-  const hero = narrow ? { fx: .5, fy: .76, fh: .34 } : { fx: .55, fy: .7, fh: .54 };
-  const corner = narrow ? { fx: .88, fy: .88, fh: .18 } : { fx: .94, fy: .83, fh: innerWidth < 1500 ? .24 : .29 };
-  return { fx: lerp(hero.fx, corner.fx, dock), fy: lerp(hero.fy, corner.fy, dock), fh: lerp(hero.fh, corner.fh, dock) };
+  if (innerWidth < 900) return { fx: .86, fy: .87, fh: .2 };          // one-column layout: the robot rides in the corner
+  const hero = { fx: .5, fy: .6, fh: .64 }, mid = { fx: .5, fy: .56, fh: .6 };   // always the middle column
+  return { fx: lerp(hero.fx, mid.fx, dock), fy: lerp(hero.fy, mid.fy, dock), fh: lerp(hero.fh, mid.fh, dock) };
 }
 const ROBOT_H = 3.35, ROBOT_MID = 1.75;    // world units: feet at ~0.38 (pedestal top), antenna tip ~3.7
 
 // face per section
-const SEC_GLYPH = { provide: "check" };
+const SEC_GLYPH = { provide: "check", pricing: "dollar", docs: "qmark" };
 let secNow = "hero";
 function setFace(next) {
   if (next === secNow) return;
@@ -236,7 +235,7 @@ const clock = new THREE.Clock();
 function frame() {
   const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
   const heroH = ($(".hero")?.offsetHeight || innerHeight);
-  const dockT = clamp(scrollY / (heroH * .75), 0, 1);
+  const dockT = clamp(scrollY / (heroH * .6), 0, 1);
   dockS += (dockT - dockS) * (1 - Math.exp(-dt * 6));
   const D = ease(dockS);
 
@@ -258,7 +257,7 @@ function frame() {
   // the cursor relative to the robot's own spot on screen, so it really looks at the pointer
   const lx = clamp(look.x - (P.fx * 2 - 1), -1.2, 1.2), ly = clamp(look.y + (P.fy * 2 - 1), -1.2, 1.2);
 
-  rig.rotation.y = lerp(-0.55, -0.35, D) + lx * .36 + Math.sin(t * .4) * .015;
+  rig.rotation.y = lerp(-0.55, 0, D) + lx * .36 + Math.sin(t * .4) * .015;
   rig.rotation.x = -ly * .04; rig.rotation.z = -lx * .03 - lookV.x * .006;
   const H = parts.Head;
   if (H) {

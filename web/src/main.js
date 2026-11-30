@@ -208,6 +208,7 @@ let cur = clamp(Q.has("s") ? (isNaN(+Q.get("s")) ? secs.findIndex((el) => el.dat
 const idOf = (n) => secs[n].dataset.id;
 const indexOf = (id) => secs.findIndex((el) => el.dataset.id === id);
 function go(n) {
+  if (n >= N) return openPage();
   n = clamp(n, 0, N - 1); if (n === cur || performance.now() < lock) return;
   const prev = cur; cur = n; lock = performance.now() + 1400;
   secs[prev].classList.remove("on"); secs[prev].classList.add("leave");
@@ -231,22 +232,47 @@ function paintRail(n) {
   $$("#dots i").forEach((d, i) => d.classList.toggle("on", i === n));
 }
 $("#dots").innerHTML = secs.map(() => "<i></i>").join("");
-addEventListener("wheel", (e) => { if (Math.abs(e.deltaY) > 8) go(cur + Math.sign(e.deltaY)); }, { passive: true });
+/* ---------- the selling page: a normal scrolling document after the robot sections ---------- */
+const page = $("#page");
+let paged = false;
+function openPage(id) {
+  if (!paged) { paged = true; document.body.classList.add("paged"); page.setAttribute("aria-hidden", "false"); lock = performance.now() + 900; }
+  const el = id && document.getElementById(id);
+  page.scrollTo({ top: el ? el.offsetTop - 20 : 0, behavior: el && page.scrollTop > 0 ? "smooth" : "auto" });
+  revealPage();
+}
+function closePage() {
+  paged = false; document.body.classList.remove("paged"); page.setAttribute("aria-hidden", "true"); lock = performance.now() + 900;
+}
+addEventListener("wheel", (e) => {
+  if (Math.abs(e.deltaY) < 8) return;
+  if (paged) { if (page.scrollTop <= 0 && e.deltaY < 0 && performance.now() > lock) closePage(); return; }
+  go(cur + Math.sign(e.deltaY));
+}, { passive: true });
 let ty = null;
 addEventListener("touchstart", (e) => { ty = e.touches[0].clientY; }, { passive: true });
-addEventListener("touchend", (e) => { if (ty === null) return; const d = ty - e.changedTouches[0].clientY; if (Math.abs(d) > 40) go(cur + Math.sign(d)); ty = null; });
+addEventListener("touchend", (e) => {
+  if (ty === null) return; const d = ty - e.changedTouches[0].clientY; ty = null;
+  if (paged) { if (page.scrollTop <= 0 && d < -40 && performance.now() > lock) closePage(); return; }
+  if (Math.abs(d) > 40) go(cur + Math.sign(d));
+});
 addEventListener("keydown", (e) => {
+  if (paged) { if (["ArrowUp", "PageUp"].includes(e.key) && page.scrollTop <= 0) closePage(); return; }
   if (["ArrowDown", "PageDown", " "].includes(e.key)) go(cur + 1);
   if (["ArrowUp", "PageUp"].includes(e.key)) go(cur - 1);
   if (idOf(cur) === "protocol" && e.key === "ArrowRight") review(1);
   if (idOf(cur) === "protocol" && e.key === "ArrowLeft") review(-1);
 });
 $("#scrollbtn").addEventListener("click", (e) => { e.preventDefault(); go(1); });
-$$("[data-go]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); lock = 0; go(indexOf(a.dataset.go)); }));
+$$("[data-pg]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); openPage(a.dataset.pg); }));
+$(".brand").addEventListener("click", (e) => { e.preventDefault(); if (paged) closePage(); lock = 0; go(0); });
 $("#annx").addEventListener("click", () => document.body.classList.add("noann"));
 
 // every direct child of a section rises in when the section opens (staggered)
 secs.forEach((sec) => [...sec.children].forEach((el, k) => { el.classList.add("rv"); el.style.transitionDelay = `${k * 70}ms`; }));
+const io = new IntersectionObserver((es) => es.forEach((x) => { if (x.isIntersecting) { x.target.classList.add("in"); io.unobserve(x.target); } }), { root: page, threshold: .12 });
+function revealPage() { $$(".page .pill, .page h2, .page .lead, .page .card, .page .inst, .page .row, .page .wave").forEach((el) => { if (!el.classList.contains("in")) io.observe(el); }); }
+$$(".page .steps .card, .page .grid1 .card, .page .grid2 .card, .page .feats3 .card, .page .docs .card").forEach((el) => { el.style.transitionDelay = `${[...el.parentNode.children].indexOf(el) * 80}ms`; });
 
 /* ---------- hero: prompt typing ---------- */
 const PROMPTS = ["vexa run --budget 2.00 -- python scraper.py", "vexa run --worker node --cloud -- node build.js", "vexa quote 600", "vexa verify 0x7f3a…c21e", "vexa account --cloud"];
@@ -344,14 +370,26 @@ paintReview(false);
 
 /* ---------- get started: copy line + a real receipt from the engine ---------- */
 const RECEIPT = { v: 1, mode: "local", session: "0xb285c65f…6449311af", worker: "node", seconds: 1, rate: "0.000400 USDG/s", budget: "0.050000 USDG", paid: "0.000400 USDG", refund: "0.049600 USDG", status: "completed", settlement: "simulated", output: "sha256:084c799c…a19839cc0", node: { id: "0x08e72851…464a373b" }, sig: "YNRVT32N…6QmHDw==" };
-$("#rcpt").innerHTML = JSON.stringify(RECEIPT, null, 2).replace(/"([a-z]+)":/g, '<span class="k">"$1"</span>:').replace(/: "([^"]*)"/g, ': <span class="s">"$1"</span>').replace(/: (\d+)/g, ': <span class="n">$1</span>');
+if ($("#rcpt")) $("#rcpt").innerHTML = JSON.stringify(RECEIPT, null, 2).replace(/"([a-z]+)":/g, '<span class="k">"$1"</span>:').replace(/: "([^"]*)"/g, ': <span class="s">"$1"</span>').replace(/: (\d+)/g, ': <span class="n">$1</span>');
 $("#copy").addEventListener("click", () => navigator.clipboard?.writeText($("#inst").textContent).then(() => { $("#copy").textContent = "Copied"; setTimeout(() => ($("#copy").textContent = "Copy"), 1500); }).catch(() => {}));
+
+/* ---------- page: the live meter in "Run by the Second" ---------- */
+(function meterLoop() {
+  let n = 0;
+  setInterval(() => {
+    if (!paged) return;
+    n = n >= 412 ? 0 : n + 4;
+    $("#mSec").textContent = n + "s"; $("#mPaid").textContent = (n * .0004).toFixed(4) + " USDG"; $("#mBar").style.width = (n / 412 * 100) + "%";
+  }, 60);
+})();
 
 /* ---------- token: the CA shows once it is saved in /studio ---------- */
 fetch("/api/token").then((r) => (r.ok ? r.json() : null)).then((t) => {
   if (!t || !t.live || !t.ca) return;
   $("#caAddr").textContent = t.ca.slice(0, 6) + "…" + t.ca.slice(-4); $("#caAddr").title = t.ca; $("#caBuy").href = t.buy; $("#ca").hidden = false;
   $("#caCopy").onclick = () => navigator.clipboard?.writeText(t.ca).then(() => { $("#caCopy").textContent = "Copied"; setTimeout(() => ($("#caCopy").textContent = "Copy"), 1500); });
+  const n = Number(t.deadBalance || t.totals?.burned || 0);                 // like the original: tokens at the dead address
+  if (n > 0) { const last = (t.burns || [])[0]; const el = $("#burned"); el.innerHTML = `<b>${Math.round(n).toLocaleString("en-US")} $${t.symbol}</b> burned for good` + (last ? ` · last burn <a href="${t.explorer}/tx/${last.burnTx}" target="_blank" rel="noopener">${last.burnTx.slice(0, 10)}…</a>` : ""); el.hidden = false; }
 }).catch(() => {});
 
 /* =================================================================== robot motion */
@@ -420,7 +458,7 @@ function frame() {
   if (blinkT >= 0) { blinkT += dt; face.blink = Math.sin(clamp(blinkT / .22, 0, 1) * Math.PI); if (blinkT > .22) { blinkT = -1; face.blink = 0; nextBlink = t + 2 + Math.random() * 3.5; } }
   drawFace(dt);
 
-  renderer.render(scene, camera);
+  if (!paged || canvas.style.opacity !== "0") renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }
 
@@ -428,5 +466,8 @@ function frame() {
 document.body.dataset.s = idOf(cur); paintRail(cur);
 $("#raillabel").textContent = secs[cur].dataset.label;
 setTimeout(() => enter(cur), 150);
+// ?glyph=check|dollar|qmark|eyes forces the face (used to render card art)
+if (Q.get("glyph")) { if (Q.get("glyph") === "eyes") delete GLYPH[idOf(cur)]; else GLYPH[idOf(cur)] = Q.get("glyph"); }
+if (Q.has("bare")) document.body.classList.add("bare");
 if (GLYPH[idOf(cur)]) { face.glyph = GLYPH[idOf(cur)]; face.mode = "quote"; } else play("power");
 requestAnimationFrame(frame);

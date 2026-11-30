@@ -48,44 +48,92 @@ const under = new THREE.PointLight("#7a5cff", 0, 6, 2); under.position.set(0, 2.
 
 
 /* ---------- face screen: a canvas the robot "draws" on ---------- */
+// The face is a little state machine: a resting mode ("eyes" or "quote") plus one transition at a time
+// (power-on, eyes -> quote, quote -> eyes, quote swap left/right, happy squint). Blinks and glances run underneath.
 const SC = document.createElement("canvas"); SC.width = 640; SC.height = 516;
 const sx = SC.getContext("2d");
 const screenTex = new THREE.CanvasTexture(SC); screenTex.colorSpace = THREE.SRGBColorSpace; screenTex.anisotropy = 4;
-const face = { mode: "eyes", blink: 0, look: new THREE.Vector2(), glitch: 0, quoteIn: 0 };
-function drawFace(t) {
+const face = { mode: "eyes", blink: 0, look: new THREE.Vector2(), anim: null };
+const easeOutBack = (x) => { const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+function play(kind, dir = 1) {
+  const dur = { power: 1.1, toQuote: .9, toEyes: .75, swap: .8, happy: 1.0 }[kind];
+  face.anim = { kind, dir, t: 0, dur };
+}
+function eyes(scale = 1, open = 1, happy = 0) {
+  const lx = face.look.x * 46, ly = -face.look.y * 34;
+  for (const s of [-1, 1]) {
+    const cx = s * 66 * Math.max(scale, .2) + lx, cy = ly, r = 40 * scale;
+    if (happy > .5) {                                   // ^ ^
+      sx.lineWidth = 16 * scale; sx.lineCap = "round"; sx.lineJoin = "round"; sx.strokeStyle = "#fff";
+      sx.beginPath(); sx.moveTo(cx - r * .9, cy + r * .35); sx.lineTo(cx, cy - r * .45); sx.lineTo(cx + r * .9, cy + r * .35); sx.stroke();
+    } else if (open < .16) { sx.beginPath(); sx.roundRect(cx - r, cy - 5, r * 2, 10, 5); sx.fill(); }
+    else { sx.beginPath(); sx.ellipse(cx, cy, r, r * open, 0, 0, Math.PI * 2); sx.fill(); }
+  }
+}
+function quote(scale = 1, ox = 0, alpha = 1, rot = 0) {
+  if (scale <= .01 || alpha <= .01) return;
+  sx.save(); sx.globalAlpha = alpha; sx.translate(ox + face.look.x * 14, -face.look.y * 10); sx.rotate(rot); sx.scale(scale, scale);
+  sx.rotate(Math.PI); sx.translate(10, -40);                        // opening quote: the "99" glyph turned over
+  for (const o of [-78, 52]) {
+    sx.beginPath(); sx.roundRect(o, -18, 70, 104, 8); sx.fill();
+    sx.beginPath(); sx.moveTo(o + 70, -18); sx.lineTo(o + 70, -38); sx.quadraticCurveTo(o + 52, -118, o + 4, -122); sx.lineTo(o + 4, -92); sx.quadraticCurveTo(o + 30, -84, o + 30, -18); sx.closePath(); sx.fill();
+  }
+  sx.restore();
+}
+function drawFace(dt) {
   const W = SC.width, H = SC.height;
   sx.fillStyle = "#07080a"; sx.fillRect(0, 0, W, H);
   const g = sx.createRadialGradient(W * .5, H * .45, 10, W * .5, H * .5, W * .7); g.addColorStop(0, "rgba(40,44,52,.55)"); g.addColorStop(1, "rgba(0,0,0,0)");
   sx.fillStyle = g; sx.fillRect(0, 0, W, H);
-  sx.strokeStyle = "rgba(120,130,150,.09)"; sx.lineWidth = 2;               // faint pixel grid, like a small LCD
+  sx.strokeStyle = "rgba(120,130,150,.09)"; sx.lineWidth = 2;        // faint pixel grid, like a small LCD
   for (let x = 40; x < W; x += 64) { sx.beginPath(); sx.moveTo(x, 0); sx.lineTo(x, H); sx.stroke(); }
   for (let y = 34; y < H; y += 64) { sx.beginPath(); sx.moveTo(0, y); sx.lineTo(W, y); sx.stroke(); }
+
+  const A = face.anim; let scan = -1, flash = 0, crt = 1;
+  if (A) { A.t += dt; if (A.t >= A.dur) { if (A.kind === "toQuote" || A.kind === "swap") face.mode = "quote"; if (A.kind === "toEyes" || A.kind === "power") face.mode = "eyes"; face.anim = null; } }
+  const x = face.anim ? A.t / A.dur : 1;
+
   sx.save(); sx.translate(W / 2, H / 2);
-  if (face.glitch > 0) sx.translate((Math.random() - .5) * 26 * face.glitch, 0);
-  sx.fillStyle = "#fff"; sx.shadowColor = "rgba(255,255,255,.65)"; sx.shadowBlur = 18;
-  const q = face.quoteIn;
-  if (q < 1) {                                                               // eyes
-    const a = 1 - q, lx = face.look.x * 46, ly = -face.look.y * 34, open = 1 - face.blink;
-    for (const s of [-1, 1]) {
-      const cx = s * 66 + lx, cy = ly, r = 40 * (0.5 + .5 * a);
-      sx.globalAlpha = a;
-      if (open < .18) { sx.fillRect(cx - r, cy - 5, r * 2, 10); }            // closed: a dash
-      else { sx.beginPath(); sx.ellipse(cx, cy, r, r * open, 0, 0, Math.PI * 2); sx.fill(); }
-    }
-    sx.globalAlpha = 1;
-  }
-  if (q > 0) {                                                               // quote glyph
-    sx.globalAlpha = q; const s = .7 + .3 * q; sx.scale(s, s); sx.rotate(Math.PI); sx.translate(10, -40);   // opening quote: the 99 glyph turned over
-    for (const ox of [-78, 52]) {
-      sx.beginPath(); sx.roundRect(ox, -18, 70, 104, 8); sx.fill();
-      sx.beginPath(); sx.moveTo(ox + 70, -18); sx.lineTo(ox + 70, -38); sx.quadraticCurveTo(ox + 52, -118, ox + 4, -122); sx.lineTo(ox + 4, -92); sx.quadraticCurveTo(ox + 30, -84, ox + 30, -18); sx.closePath(); sx.fill();
-    }
-    sx.globalAlpha = 1;
+  sx.fillStyle = "#fff"; sx.shadowColor = "rgba(255,255,255,.7)"; sx.shadowBlur = 18;
+  const open = 1 - face.blink;
+  if (!face.anim) {
+    if (face.mode === "eyes") eyes(1, open);
+    else quote(1);
+  } else if (A.kind === "power") {                 // CRT: a line opens into the picture, then the eyes pop
+    crt = sm(0, .35, x); scan = 1 - sm(.1, .5, x);
+    if (x > .35) eyes(easeOutBack(sm(.35, .8, x)), 1);
+  } else if (A.kind === "toQuote") {                // eyes squeeze shut, a flash wipe, quote bounces in
+    if (x < .35) eyes(1, 1 - sm(0, .3, x));
+    flash = Math.max(0, 1 - Math.abs(x - .4) * 6); scan = sm(.3, .62, x);
+    if (x > .42) quote(easeOutBack(sm(.42, .95, x)), 0, sm(.42, .55, x), (1 - sm(.42, .95, x)) * -.35);
+  } else if (A.kind === "toEyes") {                 // quote shrinks to a point, eyes spring open
+    if (x < .45) quote(1 - sm(0, .42, x), 0, 1 - sm(.25, .42, x), sm(0, .42, x) * .5);
+    flash = Math.max(0, 1 - Math.abs(x - .45) * 7);
+    if (x > .45) eyes(1, Math.min(1.25, easeOutBack(sm(.45, .9, x))));
+  } else if (A.kind === "swap") {                   // old quote slides out, scanline, new one slides in from the other side
+    const d = A.dir;
+    if (x < .45) quote(1, -d * 420 * sm(0, .45, x) ** 2, 1 - sm(.2, .45, x));
+    scan = sm(.25, .7, x);
+    if (x > .4) quote(1, d * 420 * (1 - easeOutBack(sm(.4, 1, x))), sm(.4, .6, x));
+  } else if (A.kind === "happy") {                  // ^ ^ then back to round eyes
+    const h = x > .12 && x < .78 ? 1 : 0;
+    if (face.mode === "eyes") eyes(1 + (h ? .05 * Math.sin(x * 30) : 0), h ? 1 : open, h);
+    else quote(1 + .08 * Math.sin(x * Math.PI));
   }
   sx.restore();
-  if (face.glitch > 0) {                                                     // scan tear while switching
-    for (let i = 0; i < 6; i++) { sx.fillStyle = `rgba(255,255,255,${.08 * face.glitch})`; sx.fillRect(0, Math.random() * H, W, 2 + Math.random() * 10); }
+
+  if (crt < 1) {                                     // power-on: dark except a thin bright line that opens up
+    const hh = Math.max(4, H * crt);
+    sx.fillStyle = "#07080a"; sx.fillRect(0, 0, W, (H - hh) / 2); sx.fillRect(0, (H + hh) / 2, W, (H - hh) / 2);
+    sx.fillStyle = `rgba(255,255,255,${.6 * (1 - crt)})`; sx.fillRect(0, H / 2 - 2, W, 4);
   }
+  if (scan >= 0 && scan <= 1) {                      // a soft scan bar sweeping down
+    const y = scan * (H + 80) - 40, gr = sx.createLinearGradient(0, y - 40, 0, y + 40);
+    gr.addColorStop(0, "rgba(255,255,255,0)"); gr.addColorStop(.5, "rgba(190,210,255,.16)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+    sx.fillStyle = gr; sx.fillRect(0, y - 40, W, 80);
+  }
+  if (flash > 0) { sx.fillStyle = `rgba(255,255,255,${.22 * flash})`; sx.fillRect(0, 0, W, H); }
   screenTex.needsUpdate = true;
 }
 
@@ -153,7 +201,7 @@ function go(n) {
   document.body.dataset.s = n;
   $("#raillabel").style.opacity = 0;
   setTimeout(() => { $("#raillabel").textContent = secs[n].dataset.label; $("#raillabel").style.opacity = 1; }, 300);
-  glitch(n === 2 ? "quote" : "eyes");
+  if (n === 2) play("toQuote"); else if (prev === 2) play("toEyes"); else play("happy");
 }
 function enter(n) {
   secs[n].classList.add("on");
@@ -200,7 +248,7 @@ function placeTabs() {
   tabEls.forEach((d, i) => { d.style.transform = `translateX(${(i - tab) * w}px)`; d.classList.toggle("act", i === tab); });
 }
 placeTabs(); addEventListener("resize", placeTabs);
-setInterval(() => { if (cur !== 1) return; tab = (tab + 1) % TABS.length; placeTabs(); nod(.06); }, 2600);
+setInterval(() => { if (cur !== 1) return; tab = (tab + 1) % TABS.length; placeTabs(); nod(.06); if (!face.anim) play("happy"); }, 2600);
 
 /* ---------- product: scramble title ---------- */
 const GLYPHS = "ABCDEFGHJKLMNOPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz0123456789#%&/<>";
@@ -233,19 +281,19 @@ function paintReview(swap) {
   els.forEach((e) => { e.classList.add("swap", "out"); });
   setTimeout(() => { set(); els.forEach((e) => { e.classList.remove("out"); e.classList.add("pre"); }); requestAnimationFrame(() => requestAnimationFrame(() => els.forEach((e) => e.classList.remove("pre")))); }, 380);
 }
-function review(d) { rv = (rv + d + REVIEWS.length) % REVIEWS.length; paintReview(true); nod(d * .18); glitch("quote"); }
+function review(d) { rv = (rv + d + REVIEWS.length) % REVIEWS.length; paintReview(true); nod(d * .18); play("swap", d); }
 $("#next").addEventListener("click", () => review(1));
 $("#prev").addEventListener("click", () => review(-1));
 paintReview(false);
 
 /* =================================================================== robot motion */
-const mouse = new THREE.Vector2(), mouseS = new THREE.Vector2();
-addEventListener("pointermove", (e) => { mouse.set((e.clientX / innerWidth) * 2 - 1, -((e.clientY / innerHeight) * 2 - 1)); });
+// The cursor drives a look target. The body turns and leans toward it and the head turns further on top (a spring, so it
+// overshoots a little). If the cursor rests for a few seconds the robot looks around on its own until it moves again.
+const mouse = new THREE.Vector2(), look = new THREE.Vector2(), lookV = new THREE.Vector2();
+let lastMove = -10;
+addEventListener("pointermove", (e) => { mouse.set((e.clientX / innerWidth) * 2 - 1, -((e.clientY / innerHeight) * 2 - 1)); lastMove = performance.now() / 1000; });
 let nodV = 0, nodX = 0;
 function nod(a) { nodV += a * 6; }
-function glitch(mode) {
-  face.glitch = 1; face.target = mode;
-}
 let nextBlink = 1.5, blinkT = -1;
 
 function size() {
@@ -265,37 +313,43 @@ function frame() {
   const k = 11, c = 2 * Math.sqrt(k) * 1.0;
   progV += ((cur - prog) * k - progV * c) * dt; prog += progV * dt;
   const P = poseAt(prog);
-  mouseS.lerp(mouse, 1 - Math.exp(-dt * 4));
+
+  // look target: the cursor, or a slow wander once it has been still for 3.5 s
+  const idle = performance.now() / 1000 - lastMove > 3.5;
+  const tx = idle ? Math.sin(t * .45) * .55 + Math.sin(t * 1.3) * .12 : mouse.x;
+  const tyy = idle ? Math.sin(t * .31 + 1) * .3 : mouse.y;
+  const kk = 34, cc = 2 * Math.sqrt(kk) * .72;                       // under-damped: a small overshoot feels alive
+  lookV.x += ((tx - look.x) * kk - lookV.x * cc) * dt; lookV.y += ((tyy - look.y) * kk - lookV.y * cc) * dt;
+  look.x += lookV.x * dt; look.y += lookV.y * dt;
 
   camPos.set(...P.cam); camTgt.set(...P.tgt);
-  camPos.x += mouseS.x * .12; camPos.y += mouseS.y * .06;           // a touch of parallax
+  camPos.x += look.x * .1; camPos.y += look.y * .05;                // a touch of parallax
   camera.position.copy(camPos); camera.lookAt(camTgt);
 
-  rig.position.x = P.x; rig.rotation.y = P.yaw + Math.sin(t * .4) * .02;
   const hero = clamp(1 - prog, 0, 1);
+  // body: turn + lean toward the target
+  rig.position.x = P.x;
+  rig.rotation.y = P.yaw + look.x * (.36 - hero * .08) + Math.sin(t * .4) * .015;
+  rig.rotation.x = -look.y * .045;
+  rig.rotation.z = -look.x * .035 - lookV.x * .006;
   const H = parts.Head;
   if (H) {
-    // hero: the head wanders on its own (looks down at the prompt, then around); later sections: it follows the cursor
-    const wander = [Math.sin(t * .55) * .28 - .05, Math.sin(t * .37 + 1) * .12, Math.sin(t * .45) * .1];
-    const follow = [mouseS.x * .5, -mouseS.y * .3, -mouseS.x * .06];
     nodV += (-nodX * 60 - nodV * 9) * dt; nodX += nodV * dt;
-    H.rotation.y = P.head[0] + lerp(follow[0], wander[0], hero) + nodX * .6;
-    H.rotation.x = P.head[1] + lerp(follow[1], wander[1], hero) + Math.abs(nodX) * .2;
-    H.rotation.z = P.head[2] + lerp(follow[2], wander[2], hero);
-    face.look.set(clamp(mouseS.x * (1 - hero), -1, 1), clamp(mouseS.y * (1 - hero), -1, 1));
+    const base = P.head.map((v) => v * (.55 + .45 * hero * (idle ? 1 : .6)));   // the hero tilt softens while it watches you
+    H.rotation.y = base[0] + look.x * .4 + nodX * .6;
+    H.rotation.x = base[1] - look.y * .34 + Math.abs(nodX) * .2;
+    H.rotation.z = base[2] - look.x * .1 - lookV.x * .012;
+    face.look.set(clamp(look.x * .9, -1, 1), clamp(look.y * .9, -1, 1));
   }
-  if (parts.ArmL) parts.ArmL.rotation.x = Math.sin(t * .9) * .05;
-  if (parts.ArmR) parts.ArmR.rotation.x = Math.sin(t * .9 + 1.4) * .05 + hero * .1;
+  // arms swing a little against the turn
+  if (parts.ArmL) { parts.ArmL.rotation.x = Math.sin(t * .9) * .05 + lookV.x * .02; parts.ArmL.rotation.z = -look.x * .06; }
+  if (parts.ArmR) { parts.ArmR.rotation.x = Math.sin(t * .9 + 1.4) * .05 - lookV.x * .02; parts.ArmR.rotation.z = -look.x * .06; }
   if (parts.Robot) parts.Robot.position.y = Math.sin(t * 1.3) * .012;
 
-  // face: blink, glitch, eyes <-> quote
+  // face: blink underneath whatever transition is playing
   if (blinkT < 0 && t > nextBlink) blinkT = 0;
   if (blinkT >= 0) { blinkT += dt; face.blink = Math.sin(clamp(blinkT / .22, 0, 1) * Math.PI); if (blinkT > .22) { blinkT = -1; face.blink = 0; nextBlink = t + 2 + Math.random() * 3.5; } }
-  face.glitch = Math.max(0, face.glitch - dt * 2.4);
-  const wantQuote = cur === 2 ? 1 : 0;
-  face.quoteIn += (wantQuote - face.quoteIn) * (1 - Math.exp(-dt * 7));
-  drawFace(t);
-
+  drawFace(dt);
 
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
@@ -305,4 +359,5 @@ function frame() {
 document.body.dataset.s = cur;
 $("#raillabel").textContent = secs[cur].dataset.label;
 setTimeout(() => enter(cur), 150);
+if (cur === 2) face.mode = "quote"; else play("power");
 requestAnimationFrame(frame);

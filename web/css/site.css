@@ -9,7 +9,7 @@
 html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
-#gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; }
+#gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 2; pointer-events: none; }
 
 /* ---------- the hairline grid ---------- */
 .grid i { position: fixed; background: var(--line); z-index: 1; pointer-events: none; transition: opacity .8s var(--ease), transform 1s var(--ease); }
@@ -30,7 +30,7 @@ body[data-s="2"] .grid .v2 { transform: scaleY(0); transform-origin: top; }
 body.noann { --top: 0px; } body.noann .announce { transform: translateY(-100%); opacity: 0; }
 body:not([data-s="0"]) { --top: 0px; } body:not([data-s="0"]) .announce { transform: translateY(-100%); opacity: 0; }
 
-.nav { position: fixed; top: var(--top); left: 0; right: 0; height: var(--navh); display: flex; align-items: stretch; z-index: 5; border-bottom: 1px solid var(--line); transition: top .7s var(--ease); }
+.nav { position: fixed; top: var(--top); left: 0; right: 0; height: var(--navh); display: flex; align-items: stretch; z-index: 5; border-bottom: 1px solid var(--line); background: var(--bg); transition: top .7s var(--ease); }
 .brand { width: var(--c1); display: flex; align-items: center; gap: 9px; padding-left: 22px; font: 500 17px var(--sans); letter-spacing: -.01em; border-right: 1px solid var(--line); }
 .brand img { width: 24px; height: 24px; }
 .menu { flex: 1; display: flex; align-items: center; justify-content: space-between; padding: 0 2.6vw 0 2vw; font: 400 10.5px var(--mono); color: #d9d9de; }
@@ -54,8 +54,10 @@ body:not([data-s="0"]) { --top: 0px; } body:not([data-s="0"]) .announce { transf
 .rm svg { width: 12px; height: 7px; fill: none; stroke: #ddd; stroke-width: 1; margin-left: 6px; }
 
 /* ---------- sections: all fixed, the active one is shown ---------- */
-.sec { position: fixed; inset: 0; z-index: 3; pointer-events: none; }
-.sec > * { pointer-events: auto; }
+/* sections are absolute without z-index (no stacking context), so each panel can sit in front of or behind the robot canvas */
+.sec { position: absolute; inset: 0; pointer-events: none; }
+.sec > * { pointer-events: auto; z-index: 3; }
+.sec > .prompt, .sec > .feats { z-index: 1; }
 .c { position: absolute; width: 7px; height: 7px; border: 1px solid #6a6a72; }
 .c.tl { left: -9px; top: -9px; border-right: 0; border-bottom: 0; } .c.bl { left: -9px; bottom: -9px; border-right: 0; border-top: 0; }
 .c.tr { right: -9px; top: -9px; border-left: 0; border-bottom: 0; } .c.br { right: -9px; bottom: -9px; border-left: 0; border-top: 0; }

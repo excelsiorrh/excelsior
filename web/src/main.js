@@ -5,10 +5,6 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
-import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
-import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
-import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -20,13 +16,14 @@ const ease = (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
 /* =================================================================== three.js stage */
 const canvas = $("#gl");
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+renderer.setClearColor(0x000000, 0);   // transparent: the grid lines and hero panels sit behind the robot
 renderer.setPixelRatio(Math.min(Math.max(devicePixelRatio, 1.5), 2));
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene();
-scene.background = new THREE.Color("#0b0b0f");
+scene.background = null;
 const pmrem = new THREE.PMREMGenerator(renderer);
 // studio environment: big soft boxes (top, key side, rim strip) so the plastic gets clean, broad highlights
 function studio() {
@@ -49,10 +46,6 @@ const rim = new THREE.DirectionalLight("#f3f1ff", 1.3); rim.position.set(5, 4, -
 const fill = new THREE.DirectionalLight("#ffd9c4", 0.5); fill.position.set(4, 1, 5); scene.add(fill);
 const under = new THREE.PointLight("#7a5cff", 0, 6, 2); under.position.set(0, 2.2, 1.4); scene.add(under);
 
-const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));   // MSAA: no jagged edges
-composer.addPass(new RenderPass(scene, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.24, 0.3, 0.93); composer.addPass(bloom);
-composer.addPass(new OutputPass());
 
 /* ---------- face screen: a canvas the robot "draws" on ---------- */
 const SC = document.createElement("canvas"); SC.width = 640; SC.height = 516;
@@ -257,7 +250,7 @@ let nextBlink = 1.5, blinkT = -1;
 
 function size() {
   const w = innerWidth, h = innerHeight;
-  renderer.setSize(w, h, false); composer.setSize(w, h); bloom.setSize(w, h);
+  renderer.setSize(w, h, false);
   camera.aspect = w / h;
   camera.fov = w / h < .9 ? 38 : 26;                       // phones: wider lens so the robot still fits
   camera.updateProjectionMatrix();
@@ -304,7 +297,7 @@ function frame() {
   drawFace(t);
 
 
-  composer.render();
+  renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }
 

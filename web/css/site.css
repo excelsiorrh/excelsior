@@ -278,3 +278,60 @@ body { color: var(--ink); }
 .gtitle h2, .stitle, .rq { font-weight: 400; letter-spacing: -.005em; }
 .kick { letter-spacing: .1em; font-size: 13px; }
 .menu, .pad, .launch, .feats li, .track span, .tag, .role { letter-spacing: .02em; }
+
+/* ===== type scaled like the reference (sizes measured from the video, as a share of the window width) ===== */
+:root { --navh: clamp(50px, 4.3vw, 72px); --top: clamp(30px, 2.4vw, 40px); }
+.announce { font-size: clamp(12px, .9vw, 15px); }
+.brand { font-size: clamp(17px, 1.45vw, 24px); gap: .6vw; } .brand img { width: clamp(22px, 1.8vw, 30px); height: clamp(22px, 1.8vw, 30px); }
+.menu, .pad { font-size: clamp(11.5px, .98vw, 16px); }
+.launch { font-size: clamp(11px, .9vw, 15px); height: clamp(30px, 2.5vw, 42px); padding: 0 1vw; }
+.rl, .rm { font-size: clamp(9.5px, .74vw, 12px); }
+.prompt { width: 26vw; }
+.prompt .q { width: clamp(42px, 3.4vw, 58px); height: clamp(42px, 3.4vw, 58px); font-size: clamp(26px, 2.2vw, 38px); }
+.pbox { padding: 1.3vw 1.4vw 1.2vw; }
+.pbox p, .pnext { font-size: clamp(11.5px, .98vw, 16px); line-height: 1.55; }
+.feats li { height: clamp(22px, 1.9vw, 32px); font-size: clamp(10px, .82vw, 13.5px); }
+.kick { font-size: clamp(12px, 1.08vw, 18px); }
+.htitle h1 { font-size: clamp(46px, min(5.9vw, 9.6vh), 104px); }
+.hsub { font-size: clamp(14px, 1.2vw, 20px); }
+.scroll { font-size: clamp(10px, .8vw, 13px); }
+.track span { font-size: clamp(11.5px, .98vw, 16px); }
+.tabtext .tk { font-size: clamp(10.5px, .86vw, 14px); }
+.tabtext .tt { font-size: clamp(14px, 1.2vw, 20px); }
+.gtitle h2 { font-size: clamp(36px, min(3.9vw, 6.8vh), 68px); }
+.dd { font-size: clamp(12px, 1vw, 16px); }
+.cli pre { font-size: clamp(10.5px, .82vw, 14px); height: auto; min-height: 160px; }
+.cli { width: min(30vw, 520px); }
+.tag, .role { font-size: clamp(11px, .95vw, 15px); }
+.who { font-size: clamp(14px, 1.25vw, 21px); }
+.av { width: clamp(48px, 4vw, 68px); height: clamp(48px, 4vw, 68px); font-size: clamp(12px, 1vw, 16px); }
+.rq { font-size: clamp(22px, min(2.5vw, 4.2vh), 44px); width: 26vw; }
+.try { font-size: clamp(13px, 1.1vw, 18px); }
+.rnext p { font-size: clamp(22px, min(2.5vw, 4.2vh), 44px); }
+.rnext small { font-size: clamp(12px, .95vw, 15px); }
+.stitle { font-size: clamp(38px, min(4.6vw, 7.8vh), 80px); }
+.steps4 h3 { font-size: clamp(18px, min(1.55vw, 2.8vh), 28px); }
+.steps4 p { font-size: clamp(14px, min(1.12vw, 2vh), 19px); max-width: 26vw; }
+.steps4 .n, .steps4 .cmd { font-size: clamp(11px, .88vw, 14px); }
+.price td { font-size: clamp(16px, min(1.35vw, 2.4vh), 23px); }
+.price td:last-child { font-size: clamp(14px, min(1.15vw, 2.1vh), 20px); }
+.pnotes li { font-size: clamp(13px, min(1.05vw, 1.9vh), 17px); }
+.pfoot { font-size: clamp(11px, .85vw, 14px); }
+.faq summary { font-size: clamp(16px, min(1.35vw, 2.4vh), 23px); }
+.faq details p { font-size: clamp(14px, min(1.1vw, 2vh), 18px); max-width: 44vw; }
+.slead { font-size: clamp(14px, min(1.2vw, 2.1vh), 20px); max-width: 36vw; }
+.inst { font-size: clamp(12.5px, 1vw, 16px); height: clamp(44px, 3.4vw, 56px); }
+.sbtn { font-size: clamp(11px, .9vw, 14.5px); height: clamp(40px, 3vw, 52px); }
+.foot { font-size: clamp(11px, .86vw, 14px); }
+.receipt pre { font-size: clamp(10px, .76vw, 13px); }
+.pad { white-space: nowrap; min-width: max-content; padding: 0 1.4vw; }
+/* blocks under a two-line section title: start below the title at the new size */
+.steps4, .price, .faq { top: calc(var(--navh) + 7vh + min(4.6vw, 7.8vh) * 2.35 + 6vh); }
+.faq { max-height: calc(100vh - var(--navh) - 7vh - min(4.6vw, 7.8vh) * 2.35 - 10vh); }
+
+.arrows button.off { opacity: .25; cursor: default; }
+.arrows #prev svg { stroke: #fff; }
+
+/* title + body: Geist, the closest free match to the reference grotesk */
+:root { --sans: "Geist", "Helvetica Neue", Arial, sans-serif; }
+.htitle h1, .gtitle h2, .stitle, .rq, .rnext p { font-weight: 400; letter-spacing: -.02em; }

@@ -75,7 +75,7 @@ function quote(scale = 1, ox = 0, alpha = 1, rot = 0, g = face.glyph) {
   if (scale <= .01 || alpha <= .01) return;
   sx.save(); sx.globalAlpha = alpha; sx.translate(ox + face.look.x * 14, -face.look.y * 10); sx.rotate(rot); sx.scale(scale, scale);
   if (g === "dollar" || g === "qmark") {                         // pricing: $, faq: ?
-    sx.font = "500 250px \"Switzer\", Arial, sans-serif"; sx.textAlign = "center"; sx.textBaseline = "middle"; sx.fillText(g === "dollar" ? "$" : "?", 0, 12); sx.restore(); return;
+    sx.font = "500 250px \"Geist\", Arial, sans-serif"; sx.textAlign = "center"; sx.textBaseline = "middle"; sx.fillText(g === "dollar" ? "$" : "?", 0, 12); sx.restore(); return;
   }
   if (g === "check") {                                  // protocol section: a bold tick (signed / verified)
     sx.lineWidth = 40; sx.lineCap = "round"; sx.lineJoin = "round"; sx.strokeStyle = "#fff";
@@ -326,21 +326,25 @@ const FEATS = [
 ];
 let rv = 0;
 function paintReview(swap) {
-  const r = FEATS[rv], n = FEATS[(rv + 1) % FEATS.length];
+  const r = FEATS[rv], n = FEATS[rv + 1] || null;
   const set = () => {
     $("#rnum").textContent = String(rv + 1).padStart(2, "0"); $("#rname").textContent = r.name; $("#rav").textContent = String(rv + 1).padStart(2, "0"); $("#rrole").textContent = r.role; $("#rquote").textContent = r.q;
     $("#rtry").textContent = r.tryt;
-    $("#rnum2").textContent = String(((rv + 1) % FEATS.length) + 1).padStart(2, "0"); $("#rquote2").textContent = n.q; $("#rsmall2").textContent = n.small;
+    $(".rnext").style.visibility = n ? "visible" : "hidden"; if (n) { $("#rnum2").textContent = String(rv + 2).padStart(2, "0"); $("#rquote2").textContent = n.q; $("#rsmall2").textContent = n.small; }
   };
   if (!swap) return set();
   const els = [$("#rquote"), $(".who"), $("#rrole"), $(".rnext"), $(".try")];
   els.forEach((e) => { e.classList.add("swap", "out"); });
   setTimeout(() => { set(); els.forEach((e) => { e.classList.remove("out"); e.classList.add("pre"); }); requestAnimationFrame(() => requestAnimationFrame(() => els.forEach((e) => e.classList.remove("pre")))); }, 380);
 }
-function review(d) { rv = (rv + d + FEATS.length) % FEATS.length; paintReview(true); nod(d * .18); play("swap", d); }
+function review(d) {
+  const n = rv + d; if (n < 0 || n >= FEATS.length) { nod(-d * .08); return; }   // no wrap: stop at the first and the last
+  rv = n; paintReview(true); nod(d * .18); play("swap", d); paintArrows();
+}
+function paintArrows() { $("#prev").classList.toggle("off", rv === 0); $("#next").classList.toggle("off", rv === FEATS.length - 1); }
 $("#next").addEventListener("click", () => review(1));
 $("#prev").addEventListener("click", () => review(-1));
-paintReview(false);
+paintReview(false); paintArrows();
 
 /* ---------- get started: copy line + a real receipt from the engine ---------- */
 const RECEIPT = { v: 1, mode: "local", session: "0xb285c65f…6449311af", worker: "node", seconds: 1, rate: "0.000400 USDG/s", budget: "0.050000 USDG", paid: "0.000400 USDG", refund: "0.049600 USDG", status: "completed", settlement: "simulated", output: "sha256:084c799c…a19839cc0", node: { id: "0x08e72851…464a373b" }, sig: "YNRVT32N…6QmHDw==" };

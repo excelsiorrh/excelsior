@@ -20,7 +20,7 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true,
 renderer.setClearColor(0x000000, 0);   // transparent: the grid lines and hero panels sit behind the robot
 renderer.setPixelRatio(Math.min(Math.max(devicePixelRatio, 1.5), 2));
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = Number(Q.get("exp") || 0.92);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = Number(Q.get("exp") || 1.08);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene();
 scene.background = null;
@@ -36,14 +36,14 @@ function studio() {
   return e;
 }
 scene.environment = pmrem.fromScene(studio(), 0.02).texture;
-scene.environmentIntensity = 0.6;
+scene.environmentIntensity = 0.85;
 const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 100);
 
-const key = new THREE.DirectionalLight("#fff6ef", 1.45); key.position.set(-4, 7, 6); scene.add(key);
+const key = new THREE.DirectionalLight("#fff6ef", 1.25); key.position.set(-4, 7, 6); scene.add(key);
 key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.025;
 Object.assign(key.shadow.camera, { left: -3, right: 3, top: 4.5, bottom: -1, near: 1, far: 20 }); key.shadow.camera.updateProjectionMatrix();
 const rim = new THREE.DirectionalLight("#fff8f0", 1.1); rim.position.set(5, 4, -5); scene.add(rim);
-const fill = new THREE.DirectionalLight("#fff7f0", 0.75); fill.position.set(4, 1, 5); scene.add(fill);
+const fill = new THREE.DirectionalLight("#fff7f0", 1.0); fill.position.set(4, 1, 5); scene.add(fill);
 const under = new THREE.PointLight("#7a5cff", 0, 6, 2); under.position.set(0, 2.2, 1.4); scene.add(under);
 
 
@@ -63,7 +63,7 @@ function play(kind, dir = 1) {
 function eyes(scale = 1, open = 1, happy = 0) {
   const lx = face.look.x * 46, ly = -face.look.y * 34;
   for (const s of [-1, 1]) {
-    const cx = s * 66 * Math.max(scale, .2) + lx, cy = ly, r = 40 * scale;
+    const cx = s * 84 * Math.max(scale, .2) + lx, cy = ly, r = 54 * scale;
     if (happy > .5) {                                   // ^ ^
       sx.lineWidth = 16 * scale; sx.lineCap = "round"; sx.lineJoin = "round"; sx.strokeStyle = "#fff";
       sx.beginPath(); sx.moveTo(cx - r * .9, cy + r * .35); sx.lineTo(cx, cy - r * .45); sx.lineTo(cx + r * .9, cy + r * .35); sx.stroke();
@@ -86,7 +86,7 @@ function drawFace(dt) {
   sx.fillStyle = "#07080a"; sx.fillRect(0, 0, W, H);
   const g = sx.createRadialGradient(W * .5, H * .45, 10, W * .5, H * .5, W * .7); g.addColorStop(0, "rgba(40,44,52,.55)"); g.addColorStop(1, "rgba(0,0,0,0)");
   sx.fillStyle = g; sx.fillRect(0, 0, W, H);
-  sx.strokeStyle = "rgba(120,130,150,.09)"; sx.lineWidth = 2;        // faint pixel grid, like a small LCD
+  sx.strokeStyle = "rgba(150,160,180,.16)"; sx.lineWidth = 2;        // faint pixel grid, like a small LCD
   for (let x = 40; x < W; x += 64) { sx.beginPath(); sx.moveTo(x, 0); sx.lineTo(x, H); sx.stroke(); }
   for (let y = 34; y < H; y += 64) { sx.beginPath(); sx.moveTo(0, y); sx.lineTo(W, y); sx.stroke(); }
 
@@ -158,8 +158,8 @@ new GLTFLoader().setDRACOLoader(draco).load("/models/robot.glb?v=2", (gltf) => {
     o.castShadow = o.receiveShadow = true;
     if (o.geometry.attributes.color) o.material.vertexColors = true;   // Cycles-baked ambient occlusion
     const n = o.material?.name || "";
-    if (n === "Plastic") { o.material.color.set("#918985"); Object.assign(o.material, { roughness: .56 }); }
-    if (n === "Dark" || n === "Joint") { o.material.color.set(n === "Dark" ? "#262524" : "#2e2c2b"); o.material.roughness = .48; }
+    if (n === "Plastic") { o.material.color.set("#a49b95"); Object.assign(o.material, { roughness: .7 }); }
+    if (n === "Dark" || n === "Joint") { o.material.color.set(n === "Dark" ? "#4b4745" : "#3d3a38"); o.material.roughness = .6; }
     if (n === "Pedestal") o.material.color.set("#141417");
     if (n === "Bezel") o.material = new THREE.MeshStandardMaterial({ map: bezelTexture(), roughness: .4, metalness: 0, envMapIntensity: .45 });
     if (n === "Screen") o.material = new THREE.MeshStandardMaterial({ color: "#000", emissiveMap: screenTex, emissive: "#fff", emissiveIntensity: 1, roughness: .5, metalness: 0, envMapIntensity: .15 });
@@ -169,7 +169,7 @@ new GLTFLoader().setDRACOLoader(draco).load("/models/robot.glb?v=2", (gltf) => {
     }
   });
   // the bezel's map doubles as its glow: emissive from the same gradient
-  const bz = parts.Bezel; if (bz) { bz.material.emissiveMap = bz.material.map; bz.material.emissive = new THREE.Color("#fff"); bz.material.emissiveIntensity = .38; }
+  const bz = parts.Bezel; if (bz) { bz.material.emissiveMap = bz.material.map; bz.material.emissive = new THREE.Color("#fff"); bz.material.emissiveIntensity = .55; }
   if (parts.Screen) parts.Screen.position.z += 0.02;           // lift the glass off the shell face (no z-fighting)
   rig.add(root);
   document.body.classList.add("ready");

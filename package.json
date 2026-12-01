@@ -1,17 +1,43 @@
 {
   "name": "excelsior-cli",
-  "version": "0.2.1",
+  "version": "0.1.0",
   "description": "Per-second compute for agents: run any command locally or in a Excelsior Cloud sandbox, pay for the seconds it ran, get a signed receipt.",
+  "homepage": "https://excelsiorrh.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/excelsiorrh/excelsior.git"
+  },
+  "bugs": {
+    "url": "https://github.com/excelsiorrh/excelsior/issues"
+  },
   "type": "module",
-  "bin": { "excelsior": "bin/excelsior.js" },
-  "exports": { ".": "./src/index.js" },
-  "files": ["bin", "src", "README.md", "LICENSE"],
-  "engines": { "node": ">=18.17" },
+  "bin": {
+    "excelsior": "bin/excelsior.js"
+  },
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18.17"
+  },
   "scripts": {
     "test": "node --test --test-concurrency=1 test/*.test.js",
     "site": "node site/server.mjs",
     "node": "node server/main.js"
   },
-  "keywords": ["agents", "compute", "metering", "receipts", "ed25519", "cli"],
+  "keywords": [
+    "agents",
+    "compute",
+    "metering",
+    "receipts",
+    "ed25519",
+    "cli"
+  ],
   "license": "MIT"
 }

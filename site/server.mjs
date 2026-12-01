@@ -12,6 +12,7 @@ import * as T from "./burn.mjs";
 const PORT = Number(process.env.PORT || 7000), HOST = process.env.HOST || "127.0.0.1";
 const ROOT = path.resolve(fileURLToPath(new URL("../web/", import.meta.url)));
 const STUDIO = fileURLToPath(new URL("./studio.html", import.meta.url)), FUND = fileURLToPath(new URL("./fund.html", import.meta.url));
+const DEPLOY = fileURLToPath(new URL("./deploy.html", import.meta.url)), VAULT = fileURLToPath(new URL("./vault.json", import.meta.url));
 // what /fund needs to take a deposit; the vault is unset until the contract is deployed
 const CLOUD = { vault: process.env.VEXA_VAULT || null, token: process.env.VEXA_TOKEN || "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
   currency: process.env.VEXA_CURRENCY || "USDG", chainId: Number(process.env.VEXA_CHAIN_ID || 4663), chainName: process.env.VEXA_CHAIN_NAME || "Robinhood Chain",
@@ -51,14 +52,15 @@ async function studio(req, res, p) {
 }
 
 function file(req, res, p) {
-  let f = p === "/studio" ? STUDIO : p === "/fund" ? FUND : path.join(ROOT, decodeURIComponent(p));
-  if (f !== STUDIO && f !== FUND && f !== ROOT && !f.startsWith(ROOT + path.sep)) return notFound(res);
+  const own = { "/studio": STUDIO, "/fund": FUND, "/deploy": DEPLOY, "/deploy/vault.json": VAULT };
+  let f = own[p] || path.join(ROOT, decodeURIComponent(p));
+  if (!own[p] && f !== ROOT && !f.startsWith(ROOT + path.sep)) return notFound(res);
   try { if (fs.statSync(f).isDirectory()) f = path.join(f, "index.html"); } catch { return notFound(res); }
   fs.stat(f, (err, st) => {
     if (err || !st.isFile()) return notFound(res);
     const ext = path.extname(f), headers = { "content-type": TYPES[ext] || "application/octet-stream",
       "cache-control": ext === ".html" ? "no-cache" : "public, max-age=604800", "x-content-type-options": "nosniff" };
-    if (f === STUDIO) Object.assign(headers, { "x-robots-tag": "noindex", "x-frame-options": "DENY", "referrer-policy": "no-referrer" });
+    if (f === STUDIO || f === DEPLOY) Object.assign(headers, { "x-robots-tag": "noindex", "x-frame-options": "DENY", "referrer-policy": "no-referrer" });
     // ranges, so the hero video can seek and Safari will play it
     const range = req.headers.range && /^bytes=(\d*)-(\d*)$/.exec(req.headers.range);
     if (range && (ext === ".mp4" || ext === ".webm")) {

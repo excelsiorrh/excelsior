@@ -21,7 +21,7 @@ Environment=EXCELSIOR_CURRENCY=USDG
 #Environment=EXCELSIOR_VAULT=0x...
 #Environment=EXCELSIOR_VAULT_FROM=<deploy block>
 #Environment=EXCELSIOR_TOKEN=0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168
-#Environment=EXCELSIOR_FUND_URL=https://excelsior.example/fund
+#Environment=EXCELSIOR_FUND_URL=https://excelsiorrh.com/fund
 ExecStart=/usr/bin/node /opt/excelsior/server/main.js
 Restart=on-failure
 RestartSec=3

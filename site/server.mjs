@@ -1,4 +1,4 @@
-// excelsior.example: serves web/ (the landing page), /studio (owner panel) and the token API.
+// excelsiorrh.com: serves web/ (the landing page), /studio (owner panel) and the token API.
 //   GET  /api/token                  public: the CA once set, dead-address balance, finished burns
 //   *    /api/studio/*               owner only (x-studio-key): token, buyback wallet, buyback and burn, supply burn
 // The studio key is generated on first start in data/burn/secrets.json (0600), or STUDIO_KEY in the environment.
@@ -89,4 +89,4 @@ http.createServer(async (req, res) => {
     if (res.headersSent) return res.end();
     send(res, e.status || 400, { error: e.shortMessage || e.message });
   }
-}).listen(PORT, HOST, () => console.log(`excelsior.example site on http://${HOST}:${PORT}`));
+}).listen(PORT, HOST, () => console.log(`excelsiorrh.com site on http://${HOST}:${PORT}`));

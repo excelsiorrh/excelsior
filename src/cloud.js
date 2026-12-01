@@ -5,8 +5,8 @@ import { join } from "node:path";
 import { nodeKey, home, verifyReceipt } from "./receipt.js";
 import { signRequest } from "./auth.js";
 
-// Used only when you pass a bare --cloud: the public node at excelsior.example. Pass --cloud <url> for any other node.
-export const DEFAULT_CLOUD = "https://api.excelsior.example";
+// Used only when you pass a bare --cloud: the public node at excelsiorrh.com. Pass --cloud <url> for any other node.
+export const DEFAULT_CLOUD = "https://api.excelsiorrh.com";
 
 export function client(url = process.env.EXCELSIOR_CLOUD, { dir = home() } = {}) {
   if (!url) throw new Error("no cloud node given: pass --cloud <url> or set EXCELSIOR_CLOUD");

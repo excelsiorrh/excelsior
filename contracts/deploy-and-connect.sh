@@ -1,5 +1,5 @@
 #!/bin/bash
-# Deploy ExcelsiorVault to Robinhood Chain and connect it to the excelsior.example node in one go.
+# Deploy ExcelsiorVault to Robinhood Chain and connect it to the excelsiorrh.com node in one go.
 # Run from your own machine: ./contracts/deploy-and-connect.sh
 # The deployer key is read without echo, kept only in this process, and never written to disk or sent to the server.
 set -euo pipefail
@@ -24,4 +24,4 @@ FROM=$(echo "$OUT" | sed -nE 's/.*EXCELSIOR_VAULT_FROM=([0-9]+).*/\1/p')
 echo "Connecting $VAULT (block $FROM) to the node…"
 ssh "$HOST" "/root/excelsior-vault-connect.sh $VAULT $FROM"
 echo
-echo "Done. Deposits: https://excelsior.example/fund"
+echo "Done. Deposits: https://excelsiorrh.com/fund"

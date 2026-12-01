@@ -56,7 +56,7 @@ excelsior run --worker python --budget 0.05 -- python -c "print(6*7)"
 
 Deposits go through `ExcelsiorVault` (`contracts/`): `deposit(bytes20 account, uint256 amount)` pulls a 6-decimal stablecoin (USDG on Robinhood Chain by default) and emits `Deposit(account, from, amount)`. The node watches those events and credits the account once, after `EXCELSIOR_CONFIRMATIONS` blocks (default 3), keyed by transaction and log index so a rescan never pays twice.
 
-- In a browser: `https://excelsior.example/fund?account=<your account>` connects a wallet and does the approve and the deposit.
+- In a browser: `https://excelsiorrh.com/fund?account=<your account>` connects a wallet and does the approve and the deposit.
 - From any wallet or script: approve the vault for the amount, then call `deposit(account, amount)`.
 
 Deposits pay for compute on that node; they are not withdrawable back to the depositor. Unused session budget always returns to the account balance. The vault owner (the node operator) can withdraw what was paid in.

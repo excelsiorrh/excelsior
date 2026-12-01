@@ -2,7 +2,7 @@
   "name": "excelsior-site",
   "private": true,
   "type": "module",
-  "description": "excelsior.example: the landing page, the public token view and the owner studio",
+  "description": "excelsiorrh.com: the landing page, the public token view and the owner studio",
   "scripts": { "start": "node server.mjs" },
   "engines": { "node": ">=20" },
   "dependencies": { "ethers": "6.13.4" }

@@ -35,8 +35,14 @@ fi
 id excelsior >/dev/null 2>&1 || useradd --system --home /var/lib/excelsior --create-home --shell /usr/sbin/nologin excelsior
 usermod -aG docker excelsior
 
-[ -d "$REPO_DIR/.git" ] || git clone https://github.com/excelsiorlabs/excelsior.git "$REPO_DIR"
-git -C "$REPO_DIR" pull --ff-only
+# Code: from a local copy (SRC_DIR, used by deploy-excelsior-node/go.sh) or from the public repo
+if [ -n "${SRC_DIR:-}" ]; then
+  mkdir -p "$REPO_DIR"; rm -rf "$REPO_DIR/bin" "$REPO_DIR/src" "$REPO_DIR/server" "$REPO_DIR/deploy"
+  cp -r "$SRC_DIR/bin" "$SRC_DIR/src" "$SRC_DIR/server" "$SRC_DIR/deploy" "$SRC_DIR/package.json" "$SRC_DIR/LICENSE" "$REPO_DIR/"
+else
+  [ -d "$REPO_DIR/.git" ] || git clone https://github.com/excelsiorlabs/excelsior.git "$REPO_DIR"
+  git -C "$REPO_DIR" pull --ff-only
+fi
 
 for img in alpine:3.20 python:3.12-slim node:22-slim; do docker pull -q "$img"; done
 

@@ -25,7 +25,7 @@ npx excelsior-cli --help
 npm install -g excelsior
 ```
 
-Straight from GitHub works too: `npx github:excelsiorlabs/excelsior --help`.
+Straight from GitHub works too: `npx github:excelsiorrh/excelsior --help`.
 
 ## Cloud
 
@@ -84,7 +84,7 @@ A node needs a Linux server of its own: strangers' code runs on it, inside conta
 
 ```sh
 # on a fresh Ubuntu 22.04/24.04 server, with DNS for the hostname pointing at it
-git clone https://github.com/excelsiorlabs/excelsior.git && cd excelsior
+git clone https://github.com/excelsiorrh/excelsior.git && cd excelsior
 sudo DOMAIN=api.example.com bash deploy/install.sh
 
 # credit an account (the id comes from `excelsior account`)

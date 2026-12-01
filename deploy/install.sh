@@ -40,7 +40,7 @@ if [ -n "${SRC_DIR:-}" ]; then
   mkdir -p "$REPO_DIR"; rm -rf "$REPO_DIR/bin" "$REPO_DIR/src" "$REPO_DIR/server" "$REPO_DIR/deploy"
   cp -r "$SRC_DIR/bin" "$SRC_DIR/src" "$SRC_DIR/server" "$SRC_DIR/deploy" "$SRC_DIR/package.json" "$SRC_DIR/LICENSE" "$REPO_DIR/"
 else
-  [ -d "$REPO_DIR/.git" ] || git clone https://github.com/excelsiorlabs/excelsior.git "$REPO_DIR"
+  [ -d "$REPO_DIR/.git" ] || git clone https://github.com/excelsiorrh/excelsior.git "$REPO_DIR"
   git -C "$REPO_DIR" pull --ff-only
 fi
 

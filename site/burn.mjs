@@ -105,7 +105,7 @@ const usdIn = (v) => { const n = Number(String(v ?? "").trim().replace(/^\$/, ""
 const usdToday = () => history().filter((h) => h.kind === "buyback" && h.status !== "failed" && Date.now() - Date.parse(h.t) < 864e5).reduce((a, h) => a + (+h.usd || 0), 0);
 
 // ---------- token settings ----------
-const DEFAULTS = { ca: "", symbol: "Excelsior" };
+const DEFAULTS = { ca: "", symbol: "XLSR" };
 export const tokenConfig = () => ({ ...DEFAULTS, ...read("token.json", {}) });
 export async function saveToken({ ca, symbol }) {
   const out = { ...tokenConfig() };

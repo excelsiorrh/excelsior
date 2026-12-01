@@ -19,7 +19,7 @@ Needs Node 18.17 or newer. No dependencies.
 
 ```sh
 # run it once
-npx excelsior --help
+npx excelsior-cli --help
 
 # or install the `excelsior` command
 npm install -g excelsior

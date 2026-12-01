@@ -17,14 +17,16 @@ ol{margin:0;padding-left:18px;color:var(--dim);font-size:13.5px}ol li{margin:5px
 <div class="wrap">
   <header style="margin-bottom:34px"><a href="/" style="display:flex;align-items:center;gap:10px;font:600 18px var(--sans);color:var(--fg);text-decoration:none"><img src="/img/excelsior-64.png" alt="" style="width:30px;height:30px;border-radius:50%">Excelsior</a></header>
   <h1>Deploy the deposit vault</h1>
-  <p class="lead">One transaction from your own wallet. The wallet that deploys becomes the vault owner, the only address that can move deposited USDG. No key ever leaves your wallet.</p>
+  <p class="lead">One transaction from your own wallet. The owner is the only address that can move deposited USDG: the connected wallet by default, or any address you enter below. No key ever leaves your wallet.</p>
   <div class="card">
     <ol>
       <li>Your wallet must be on Robinhood Chain with a little ETH for gas.</li>
-      <li>Deploy. The vault accepts <code>USDG</code> deposits tagged with a Excelsior account id.</li>
+      <li>Deploy. The vault accepts <code>USDG</code> deposits tagged with an Excelsior account id.</li>
       <li>Send the address and block number below to whoever runs the node (they are public).</li>
     </ol>
-    <div style="margin-top:18px"><button class="btn" id="go">Connect and deploy</button></div>
+    <label style="display:block;font-size:12.5px;color:var(--dim);margin:18px 0 6px">Owner (optional: leave empty to make the connected wallet the owner)</label>
+    <input id="owner" placeholder="0x…" style="width:100%;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;padding:12px 13px;outline:0;font:13.5px var(--mono);color:var(--fg)">
+    <div style="margin-top:14px"><button class="btn" id="go">Connect and deploy</button></div>
     <div class="msg" id="msg"></div>
     <div class="kv" id="out" hidden>
       <div>Vault<b id="addr"></b></div>
@@ -34,7 +36,7 @@ ol{margin:0;padding-left:18px;color:var(--dim);font-size:13.5px}ol li{margin:5px
   </div>
 </div>
 <script type="module">
-import { BrowserProvider, ContractFactory } from "https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.min.js";
+import { BrowserProvider, ContractFactory, isAddress, getAddress } from "https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.min.js";
 const $ = (s) => document.querySelector(s);
 const Q = new URLSearchParams(location.search); // ?chain= and ?token= only for local testing
 const USDG = Q.get("token") || "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168", CHAIN = Number(Q.get("chain") || 4663);
@@ -50,7 +52,9 @@ $("#go").onclick = async () => {
       p = new BrowserProvider(window.ethereum);
       if (Number((await p.getNetwork()).chainId) !== CHAIN) throw new Error("Switch the wallet to Robinhood Chain (4663) and try again.");
     }
-    const signer = await p.getSigner(), owner = await signer.getAddress();
+    const typed = $("#owner").value.trim();
+    if (typed && !isAddress(typed)) throw new Error("The owner is not a valid address.");
+    const signer = await p.getSigner(), owner = typed ? getAddress(typed) : await signer.getAddress();
     const art = await (await fetch("/deploy/vault.json")).json();
     say("Confirm the deployment in your wallet…");
     const c = await new ContractFactory(art.abi, art.bytecode, signer).deploy(USDG, owner);

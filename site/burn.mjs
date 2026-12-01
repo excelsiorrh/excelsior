@@ -1,4 +1,4 @@
-// $EXCELSIOR token settings and the manual buyback-and-burn (the OPTIC/WORMBRAIN engine), run by the owner from /studio. Nothing here runs on its own.
+// $XLSR token settings and the manual buyback-and-burn (the OPTIC/WORMBRAIN engine), run by the owner from /studio. Nothing here runs on its own.
 // One wallet key lives here, the buyback wallet's, encrypted at rest (AES-256-GCM under a scrypt key from BURN_SECRET).
 // A buyback spends the dollars the owner names (paid in ETH at the live price) on the token (on the Pons curve before graduation, on Uniswap v4 after) and sends
 // exactly what it bought to the dead address. A supply burn sends tokens the wallet already holds, sized in dollars. Every step is written to history.json before the next wait, so a restart

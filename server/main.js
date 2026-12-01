@@ -37,14 +37,14 @@ if (cmd === "credit") {
   const [account, amount, ...note] = args;
   if (!/^0x[0-9a-f]{40}$/.test(account ?? "") || !amount) { console.error("usage: credit <account 0x…40 hex> <USDC> [note]"); process.exit(2); }
   const a = ledger.credit(account, toMicro(amount), note.join(" "));
-  const cur = env.EXCELSIOR_CURRENCY || "USDC";
+  const cur = env.EXCELSIOR_CURRENCY || "USDG";
   console.log(`credited ${amount} ${cur} · ${a.id} balance ${fromMicro(a.balance, 6)} ${cur}`);
   process.exit(0);
 }
 if (cmd === "account") {
   const a = ledger.account(args[0] ?? "");
   if (!a) { console.error("no such account"); process.exit(1); }
-  const cur = env.EXCELSIOR_CURRENCY || "USDC";
+  const cur = env.EXCELSIOR_CURRENCY || "USDG";
   console.log(`${a.id}\nbalance ${fromMicro(a.balance, 6)} ${cur}\nheld    ${fromMicro(a.held, 6)} ${cur}`);
   process.exit(0);
 }

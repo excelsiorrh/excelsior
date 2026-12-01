@@ -488,4 +488,8 @@ document.body.dataset.s = idOf(cur); paintRail(cur);
 $("#raillabel").textContent = secs[cur].dataset.label;
 setTimeout(() => enter(cur), 150);
 if (GLYPH[idOf(cur)]) { face.glyph = GLYPH[idOf(cur)]; face.mode = "quote"; } else play("power");
+// content renders: ?bare hides every panel (transparent page, robot only); ?face=eyes|check|dollar|qmark sets the face
+if (Q.has("bare")) { document.body.classList.add("bare"); document.documentElement.classList.add("bare"); }
+if (Q.get("face")) { const f = Q.get("face"); face.anim = null; if (f === "eyes") face.mode = "eyes"; else { face.glyph = f; face.mode = "quote"; } }
+window.__robot = { face, play, nod: (a) => nod(a) };
 requestAnimationFrame(frame);

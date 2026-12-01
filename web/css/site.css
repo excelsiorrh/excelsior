@@ -383,3 +383,9 @@ body { color: var(--ink); }
 /* logo: the round robot badge */
 .brand img { border-radius: 50%; box-shadow: 0 0 0 1px rgba(255,255,255,.08); }
 .brand img { width: clamp(28px, 2.3vw, 38px); height: clamp(28px, 2.3vw, 38px); }
+
+/* content renders (?bare): robot only, on a transparent page */
+body.bare { background: transparent !important; }
+body.bare > *:not(#gl) { display: none !important; }
+body.bare #gl { opacity: 1 !important; }
+html.bare { background: transparent !important; }

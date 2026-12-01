@@ -20,8 +20,8 @@ export function dockerRunner({ images = DEFAULT_IMAGES, memory = "512m", cpus = 
     async create(id, worker) {
       const image = images[worker];
       if (!image) throw Object.assign(new Error(`unknown worker "${worker}" (have: ${Object.keys(images).join(", ")})`), { status: 400 });
-      const name = "vexa-" + id.slice(2, 18);
-      await run(docker, ["run", "-d", "--rm", ...rt, "--name", name, "--label", "vexa.session=" + id,
+      const name = "excelsior-" + id.slice(2, 18);
+      await run(docker, ["run", "-d", "--rm", ...rt, "--name", name, "--label", "excelsior.session=" + id,
         "--network", network, "--memory", memory, "--memory-swap", memory, "--cpus", cpus, "--pids-limit", String(pids),
         "--read-only", "--tmpfs", "/tmp:rw,nosuid,size=256m", "--tmpfs", "/work:rw,exec,nosuid,size=512m,uid=1000,gid=1000",
         "--cap-drop", "ALL", "--security-opt", "no-new-privileges", "--user", "1000:1000", "-w", "/work",
@@ -35,7 +35,7 @@ export function dockerRunner({ images = DEFAULT_IMAGES, memory = "512m", cpus = 
     async destroy(box) { await run(docker, ["rm", "-f", box.ref], { timeout: 60_000 }).catch(() => {}); },
     // Removes containers left behind by a crash.
     async sweep() {
-      const { stdout } = await run(docker, ["ps", "-aq", "--filter", "label=vexa.session"]).catch(() => ({ stdout: "" }));
+      const { stdout } = await run(docker, ["ps", "-aq", "--filter", "label=excelsior.session"]).catch(() => ({ stdout: "" }));
       const ids = stdout.split(/\s+/).filter(Boolean);
       if (ids.length) await run(docker, ["rm", "-f", ...ids]).catch(() => {});
       return ids.length;
@@ -49,7 +49,7 @@ export function processRunner({ workers = ["shell", "node", "python"] } = {}) {
     images: Object.fromEntries(workers.map((w) => [w, "local"])),
     async create(id, worker) {
       if (!workers.includes(worker)) throw Object.assign(new Error(`unknown worker "${worker}"`), { status: 400 });
-      return { ref: mkdtempSync(join(tmpdir(), "vexa-box-")), image: "local" };
+      return { ref: mkdtempSync(join(tmpdir(), "excelsior-box-")), image: "local" };
     },
     exec(box, cmd, { onData, signal }) {
       const child = spawn("sh", ["-c", cmd], { cwd: box.ref, stdio: ["ignore", "pipe", "pipe"], signal, detached: true });

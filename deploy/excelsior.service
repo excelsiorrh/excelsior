@@ -1,0 +1,37 @@
+[Unit]
+Description=Excelsior Cloud node
+After=network-online.target docker.service
+Requires=docker.service
+
+[Service]
+User=excelsior
+Group=excelsior
+SupplementaryGroups=docker
+WorkingDirectory=/opt/excelsior
+Environment=EXCELSIOR_HOST=127.0.0.1
+Environment=EXCELSIOR_PORT=8787
+Environment=EXCELSIOR_DATA=/var/lib/excelsior
+Environment=EXCELSIOR_RUNNER=docker
+Environment=EXCELSIOR_NETWORK=none
+Environment=EXCELSIOR_RATE=0.0004
+Environment=EXCELSIOR_CURRENCY=USDG
+# On-chain deposits: fill these after deploying contracts/ (see README), then systemctl restart excelsior
+#Environment=EXCELSIOR_CHAIN_RPC=https://rpc.mainnet.chain.robinhood.com
+#Environment=EXCELSIOR_CHAIN_ID=4663
+#Environment=EXCELSIOR_VAULT=0x...
+#Environment=EXCELSIOR_VAULT_FROM=<deploy block>
+#Environment=EXCELSIOR_TOKEN=0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168
+#Environment=EXCELSIOR_FUND_URL=https://excelsior.example/fund
+ExecStart=/usr/bin/node /opt/excelsior/server/main.js
+Restart=on-failure
+RestartSec=3
+KillSignal=SIGTERM
+TimeoutStopSec=60
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/excelsior
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

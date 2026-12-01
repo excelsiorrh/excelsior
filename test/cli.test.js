@@ -7,9 +7,9 @@ import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { open, quote, verifyReceipt, toMicro, fromMicro, billedSeconds } from "../src/index.js";
 
-const fresh = () => mkdtempSync(join(tmpdir(), "vexa-"));
-const bin = fileURLToPath(new URL("../bin/vexa.js", import.meta.url));
-const cli = (args, home) => spawnSync(process.execPath, [bin, ...args], { env: { ...process.env, VEXA_HOME: home, NO_COLOR: "1" }, encoding: "utf8" });
+const fresh = () => mkdtempSync(join(tmpdir(), "excelsior-"));
+const bin = fileURLToPath(new URL("../bin/excelsior.js", import.meta.url));
+const cli = (args, home) => spawnSync(process.execPath, [bin, ...args], { env: { ...process.env, EXCELSIOR_HOME: home, NO_COLOR: "1" }, encoding: "utf8" });
 
 test("money maths stays exact", () => {
   assert.equal(quote(412), "0.164800");

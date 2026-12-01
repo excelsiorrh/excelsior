@@ -1,19 +1,19 @@
-// End to end against a local chain: VEXA_TEST_CHAIN=http://127.0.0.1:8545 (cd contracts && npx hardhat node)
+// End to end against a local chain: EXCELSIOR_TEST_CHAIN=http://127.0.0.1:8545 (cd contracts && npx hardhat node)
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { openLedger } from "../server/ledger.js";
 import { watchDeposits } from "../server/deposits.js";
 
-const RPC = process.env.VEXA_TEST_CHAIN;
-test("vault deposits are credited once, after confirmations", { skip: !RPC && "set VEXA_TEST_CHAIN to a local hardhat node" }, async () => {
+const RPC = process.env.EXCELSIOR_TEST_CHAIN;
+test("vault deposits are credited once, after confirmations", { skip: !RPC && "set EXCELSIOR_TEST_CHAIN to a local hardhat node" }, async () => {
   const require = createRequire(new URL("../contracts/package.json", import.meta.url));
   const { ethers } = require("ethers");
   const art = (n) => require(`./artifacts/contracts/${n}.sol/${n}.json`);
   const provider = new ethers.JsonRpcProvider(RPC, undefined, { pollingInterval: 200 });
   const [owner, alice] = await Promise.all([provider.getSigner(0), provider.getSigner(1)]);
   const usd = await new ethers.ContractFactory(art("TestUSD").abi, art("TestUSD").bytecode, owner).deploy();
-  const vault = await new ethers.ContractFactory(art("VexaVault").abi, art("VexaVault").bytecode, owner).deploy(await usd.getAddress(), await owner.getAddress());
+  const vault = await new ethers.ContractFactory(art("ExcelsiorVault").abi, art("ExcelsiorVault").bytecode, owner).deploy(await usd.getAddress(), await owner.getAddress());
   const from = (await vault.deploymentTransaction().wait()).blockNumber;
   await (await usd.mint(await alice.getAddress(), 5_000_000n)).wait();
   const acc = "0x" + "ab".repeat(20);

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>VEXA · Per-second compute for agents</title>
+<title>Excelsior · Per-second compute for agents</title>
 <meta name="description" content="Rent locked-down sandboxes for AI agents by the second on Robinhood Chain. Pay in USDG for the seconds a command ran and keep a receipt signed by the node that ran it.">
 <link rel="icon" href="/img/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://api.fontshare.com" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,9 +16,9 @@
 <div class="rails" aria-hidden="true"><i></i><i></i></div>
 
 <header class="nav" id="nav">
-  <a class="brand" href="#top"><img src="/img/mark.svg" alt="">VEXA</a>
+  <a class="brand" href="#top"><img src="/img/mark.svg" alt="">Excelsior</a>
   <nav class="links"><a href="#what">Protocol</a><a href="#how">How it works</a><a href="#provide">Features</a><a href="#pricing">Pricing</a><a href="/docs">Docs</a></nav>
-  <div class="nr"><a class="gh" href="https://github.com/vexalabs/vexa" target="_blank" rel="noopener">GitHub ↗</a><a class="go" href="#start"><b>••</b> Get started</a></div>
+  <div class="nr"><a class="gh" href="https://github.com/excelsiorlabs/excelsior" target="_blank" rel="noopener">GitHub ↗</a><a class="go" href="#start"><b>••</b> Get started</a></div>
 </header>
 
 <main id="top">
@@ -33,7 +33,7 @@
     </div>
     <div class="M"></div>
     <div class="R">
-      <div class="term big"><div class="bar"><i></i><i></i><i></i><b>vexa · zsh</b></div><pre id="cli"></pre></div>
+      <div class="term big"><div class="bar"><i></i><i></i><i></i><b>excelsior · zsh</b></div><pre id="cli"></pre></div>
       <ul class="facts"><li><b>0.0004</b>USDG per second</li><li><b>3</b>workers: sh, py, js</li><li><b>1</b>signed receipt per session</li></ul>
     </div>
     <div class="stack" aria-hidden="true"><div><span>Runs the stack your agents already use</span><ul><li>Python 3.12</li><li>Node 22</li><li>Alpine shell</li><li>Docker</li><li>Linux</li><li>Robinhood Chain</li><li>USDG</li><li>ed25519</li><li>Python 3.12</li><li>Node 22</li><li>Alpine shell</li><li>Docker</li><li>Linux</li><li>Robinhood Chain</li><li>USDG</li><li>ed25519</li></ul></div></div>
@@ -43,7 +43,7 @@
   <section class="sec" id="what">
     <div class="L">
       <p class="lab"><span>01</span>Introduction</p>
-      <h2>What is VEXA?</h2>
+      <h2>What is Excelsior?</h2>
       <p class="lead">A pay-per-second compute protocol for AI agents on Robinhood Chain. Your agent rents a locked-down sandbox, pays in USDG for the seconds it used, and gets back the rest.</p>
     </div>
     <div class="M"></div>
@@ -83,19 +83,19 @@
     <div class="L">
       <p class="lab"><span>03</span>Your agent's cloud, by the second</p>
       <h2>What we provide</h2>
-      <div class="box tile"><div class="keys"><span>sh</span><span>py</span><span>js</span><span class="hi"><img src="/img/mark.svg" alt=""></span><span>512M</span><span>1cpu</span><span>∅net</span><span>/work</span></div><h3>VEXA kernel</h3><p>One locked-down container per session: no network, read-only root, 512 MB, 1 CPU. Destroyed when the budget runs out.</p><i class="c tl"></i><i class="c br"></i></div>
+      <div class="box tile"><div class="keys"><span>sh</span><span>py</span><span>js</span><span class="hi"><img src="/img/mark.svg" alt=""></span><span>512M</span><span>1cpu</span><span>∅net</span><span>/work</span></div><h3>Excelsior kernel</h3><p>One locked-down container per session: no network, read-only root, 512 MB, 1 CPU. Destroyed when the budget runs out.</p><i class="c tl"></i><i class="c br"></i></div>
       <div class="box tile"><div class="ledger"><div><b>01</b>Deposit · USDG vault</div><div><b>02</b>Hold · budget 2.00</div><div class="on"><b>03</b>Exec · python main.py</div><div><b>04</b>Settle · refund the rest</div></div><h3>Session ledger</h3><p>Deposit once, hold a budget per session, settle once. No gas for every second.</p><i class="c tl"></i><i class="c br"></i></div>
     </div>
     <div class="M"></div>
     <div class="R pushdown">
-      <div class="box tile"><div class="term"><div class="bar"><i></i><i></i><i></i><b>agent.js</b></div><pre><span class="ck">import</span> vexa <span class="ck">from</span> <span class="cs">"vexa"</span>;
-<span class="ck">const</span> s = <span class="ck">await</span> vexa.<span class="cf">open</span>({ worker: <span class="cs">"python"</span> });
+      <div class="box tile"><div class="term"><div class="bar"><i></i><i></i><i></i><b>agent.js</b></div><pre><span class="ck">import</span> excelsior <span class="ck">from</span> <span class="cs">"excelsior"</span>;
+<span class="ck">const</span> s = <span class="ck">await</span> excelsior.<span class="cf">open</span>({ worker: <span class="cs">"python"</span> });
 <span class="ck">const</span> out = <span class="ck">await</span> s.<span class="cf">exec</span>(<span class="cs">"python main.py"</span>);
 <span class="ck">const</span> receipt = <span class="ck">await</span> s.<span class="cf">stop</span>();</pre></div><h3>Built for agents</h3><p>No API key, no account. The key on your machine signs every request. One package, no dependencies.</p><i class="c tl"></i><i class="c br"></i></div>
-      <div class="box tile"><div class="term"><div class="bar"><i></i><i></i><i></i><b>verify</b></div><pre><span class="p">$</span> vexa verify receipt.json
+      <div class="box tile"><div class="term"><div class="bar"><i></i><i></i><i></i><b>verify</b></div><pre><span class="p">$</span> excelsior verify receipt.json
 <span class="ok">✓ valid</span> · signed by node 0x08e7…373b
 <span class="p">$</span> sed -i s/0.000400/0.000001/ receipt.json
-<span class="p">$</span> vexa verify receipt.json
+<span class="p">$</span> excelsior verify receipt.json
 <span class="bad">✗ invalid signature</span></pre></div><h3>Signed receipts</h3><p>Every session ends in a receipt signed by the node that ran it. Change any field and the check fails.</p><i class="c tl"></i><i class="c br"></i></div>
     </div>
   </section>
@@ -133,19 +133,19 @@
       <p class="lab"><span>06</span>Get started</p>
       <h2><span class="gb g1">Rent your first</span><span class="gb g2">sandbox</span></h2>
       <p class="lead">Deposit once, run for ten seconds or ten hours, and get back what you did not use.</p>
-      <div class="inst"><span>$</span><code id="inst">npx vexa run -- echo hello</code><button id="copy" type="button">Copy</button></div>
+      <div class="inst"><span>$</span><code id="inst">npx excelsior run -- echo hello</code><button id="copy" type="button">Copy</button></div>
       <p class="burned" id="burned" hidden></p>
     </div>
     <div class="M"></div>
     <div class="R">
-      <div class="ctas col"><a class="b solid" href="/fund">Fund your account</a><a class="b" href="https://github.com/vexalabs/vexa" target="_blank" rel="noopener">View on GitHub ↗</a><a class="b" href="/docs">Read the docs</a></div>
+      <div class="ctas col"><a class="b solid" href="/fund">Fund your account</a><a class="b" href="https://github.com/excelsiorlabs/excelsior" target="_blank" rel="noopener">View on GitHub ↗</a><a class="b" href="/docs">Read the docs</a></div>
     </div>
   </section>
 </main>
 
 <footer class="foot">
-  <a class="brand" href="#top"><img src="/img/mark.svg" alt="">VEXA</a>
-  <nav><a href="#what">Protocol</a><a href="#how">How it works</a><a href="/docs">Docs</a><a href="https://www.npmjs.com/package/vexa" target="_blank" rel="noopener">npm</a><a href="https://github.com/vexalabs/vexa" target="_blank" rel="noopener">GitHub</a></nav>
+  <a class="brand" href="#top"><img src="/img/mark.svg" alt="">Excelsior</a>
+  <nav><a href="#what">Protocol</a><a href="#how">How it works</a><a href="/docs">Docs</a><a href="https://www.npmjs.com/package/excelsior" target="_blank" rel="noopener">npm</a><a href="https://github.com/excelsiorlabs/excelsior" target="_blank" rel="noopener">GitHub</a></nav>
   <span>Per-second compute for agents · Robinhood Chain</span>
 </footer>
 
@@ -157,8 +157,8 @@
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const cli = $("#cli");
   const meter = (n) => { const f = Math.round(n / 412 * 12); return '<span class="wa">⧗</span> ' + (n >= 412 ? "metered " : "metering") + "  " + String(n).padStart(3, " ") + 's  <span class="ok">' + "█".repeat(f) + '</span><span class="dim">' + "░".repeat(12 - f) + "</span>  " + (n * .0004).toFixed(4) + " USDG"; };
-  const L = ['<span class="ok">✓</span> session opened   <span class="dim">0x7f3a…c21e</span>', "  rate 0.0004 USDG/s · budget 2.00 · python", "METER", '<span class="ok">✓</span> receipt signed   <span class="dim">~/.vexa/receipts/…</span>', '<span class="ok">✓</span> settled <span class="wa">0.1648 USDG</span> · refund 1.8352'];
-  const cmd = "vexa run --budget 2.00 -- python scraper.py", wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const L = ['<span class="ok">✓</span> session opened   <span class="dim">0x7f3a…c21e</span>', "  rate 0.0004 USDG/s · budget 2.00 · python", "METER", '<span class="ok">✓</span> receipt signed   <span class="dim">~/.excelsior/receipts/…</span>', '<span class="ok">✓</span> settled <span class="wa">0.1648 USDG</span> · refund 1.8352'];
+  const cmd = "excelsior run --budget 2.00 -- python scraper.py", wait = (ms) => new Promise((r) => setTimeout(r, ms));
   (async () => { for (;;) {
     let out = [];
     for (let i = 0; i <= cmd.length; i++) { cli.innerHTML = '<span class="p">$</span> <span class="w">' + cmd.slice(0, i) + '</span><span class="cur"></span>'; await wait(reduce ? 0 : 26 + Math.random() * 30); }

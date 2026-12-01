@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Docs · VEXA</title>
+<title>Docs · Excelsior</title>
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="description" content="How to run commands on VEXA Cloud, fund an account, and verify signed receipts.">
+<meta name="description" content="How to run commands on Excelsior Cloud, fund an account, and verify signed receipts.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
@@ -98,11 +98,11 @@ footer a:hover{color:#fff}
 <body>
 
 <header class="nav"><div class="wrap">
-  <a class="brand" href="/"><img src="/img/logo-64.png" srcset="/img/logo-64.png 1x, /img/logo-128.png 2x" width="26" height="26" alt="">vexa<small>Docs</small></a>
+  <a class="brand" href="/"><img src="/img/logo-64.png" srcset="/img/logo-64.png 1x, /img/logo-128.png 2x" width="26" height="26" alt="">excelsior<small>Docs</small></a>
   <div class="r">
-    <a class="ico" href="https://www.npmjs.com/package/vexa" target="_blank" rel="noopener" aria-label="vexa on npm" title="vexa on npm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.763 0C.786 0 0 .786 0 1.763v20.474C0 23.214.786 24 1.763 24h20.474c.977 0 1.763-.786 1.763-1.763V1.763C24 .786 23.214 0 22.237 0zM5.13 5.323l13.837.019-.009 13.836h-3.464l.01-10.382h-3.456L12.04 19.17H5.113z"/></svg></a>
+    <a class="ico" href="https://www.npmjs.com/package/excelsior" target="_blank" rel="noopener" aria-label="excelsior on npm" title="excelsior on npm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.763 0C.786 0 0 .786 0 1.763v20.474C0 23.214.786 24 1.763 24h20.474c.977 0 1.763-.786 1.763-1.763V1.763C24 .786 23.214 0 22.237 0zM5.13 5.323l13.837.019-.009 13.836h-3.464l.01-10.382h-3.456L12.04 19.17H5.113z"/></svg></a>
     <span class="ico soon" role="img" aria-label="X account coming soon" title="X account coming soon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></span>
-    <a class="star" href="https://github.com/vexalabs/vexa" target="_blank" rel="noopener">GitHub</a>
+    <a class="star" href="https://github.com/excelsiorlabs/excelsior" target="_blank" rel="noopener">GitHub</a>
     <a class="cta" href="/fund">Fund account</a>
   </div>
 </div></header>
@@ -121,47 +121,47 @@ footer a:hover{color:#fff}
   </nav>
 
   <main>
-    <h1>VEXA docs</h1>
+    <h1>Excelsior docs</h1>
     <p class="lede">Wrap any command, pay only for the seconds it ran, and get back a receipt signed by the node that ran it.</p>
 
     <section id="quickstart">
       <h2>Quickstart</h2>
       <p>Needs Node 18.17 or newer. The package has no dependencies.</p>
 <pre><code><span class="c"># run once without installing</span>
-npx vexa run -- echo hello
+npx excelsior run -- echo hello
 
 <span class="c"># or install the command</span>
-npm install -g vexa</code></pre>
+npm install -g excelsior</code></pre>
       <p>Without <code>--cloud</code> the command runs on your own machine. Seconds are metered and the receipt is signed for real, but no money moves (<code>settlement: simulated</code>). Use it to see how billing works before you fund anything.</p>
-<pre><code>$ vexa run --budget 2.00 -- python scraper.py
+<pre><code>$ excelsior run --budget 2.00 -- python scraper.py
 <span class="o">✓</span> session opened   0x7f3a…c21e
 ⧗ metered   412s  ████████████  0.1648 USDG
-<span class="o">✓</span> receipt signed   ~/.vexa/receipts/0x7f3a….json
+<span class="o">✓</span> receipt signed   ~/.excelsior/receipts/0x7f3a….json
 <span class="o">✓</span> settled 0.1648 USDG · refund 1.8352 USDG (simulated)</code></pre>
     </section>
 
     <section id="cloud">
       <h2>Run in the cloud</h2>
-      <p>Your account is the ed25519 key the CLI creates at <code>~/.vexa/node.key</code>. There is no sign-up and no API key: every request is signed with that key.</p>
-<pre><code><span class="c"># --cloud sends the command to the VEXA node</span>
-vexa account --cloud  <span class="c"># your account id and balance</span>
-vexa run --cloud --worker python --budget 0.05 -- python -c "print(6*7)"
+      <p>Your account is the ed25519 key the CLI creates at <code>~/.excelsior/node.key</code>. There is no sign-up and no API key: every request is signed with that key.</p>
+<pre><code><span class="c"># --cloud sends the command to the Excelsior node</span>
+excelsior account --cloud  <span class="c"># your account id and balance</span>
+excelsior run --cloud --worker python --budget 0.05 -- python -c "print(6*7)"
 
 <span class="c"># or set it once for every command</span>
-export VEXA_CLOUD=https://api.vexa.example</code></pre>
+export EXCELSIOR_CLOUD=https://api.excelsior.example</code></pre>
       <ul>
         <li>Opening a session holds the budget from your balance. Stopping it pays for the seconds the sandbox was up and returns the rest.</li>
         <li>When the budget runs out the sandbox is destroyed.</li>
         <li>Workers: <code>shell</code> (Alpine 3.20), <code>python</code> (3.12), <code>node</code> (22).</li>
-        <li>To run several commands, wrap them in one shell: <code>vexa run --worker shell -- sh -c 'cmd1; cmd2'</code>.</li>
+        <li>To run several commands, wrap them in one shell: <code>excelsior run --worker shell -- sh -c 'cmd1; cmd2'</code>.</li>
       </ul>
     </section>
 
     <section id="fund">
       <h2>Fund your account</h2>
-      <p>Balances are paid in USDG on Robinhood Chain through the VexaVault contract. The node credits your account after 3 confirmations.</p>
+      <p>Balances are paid in USDG on Robinhood Chain through the ExcelsiorVault contract. The node credits your account after 3 confirmations.</p>
       <h3>In the browser</h3>
-      <p>Run <code>vexa account</code> to get your account id, then open <a class="l" href="/fund">vexa.example/fund</a>. Connect a wallet, approve USDG and deposit. The CLI also prints a link with your account already filled in.</p>
+      <p>Run <code>excelsior account</code> to get your account id, then open <a class="l" href="/fund">excelsior.example/fund</a>. Connect a wallet, approve USDG and deposit. The CLI also prints a link with your account already filled in.</p>
       <h3>From a wallet or script</h3>
       <p>Approve the vault for the amount, then call <code>deposit(bytes20 account, uint256 amount)</code>. USDG has 6 decimals, so 1 USDG is <code>1000000</code>.</p>
       <table>
@@ -190,19 +190,19 @@ export VEXA_CLOUD=https://api.vexa.example</code></pre>
       <h2>Commands</h2>
       <table>
         <tr><th>Command</th><th>What it does</th></tr>
-        <tr><td><code>vexa run -- &lt;cmd&gt;</code></td><td>Runs the command, meters it by the second, stops it when the budget runs out, signs a receipt. Takes <code>--budget</code>, <code>--worker</code>, <code>--cloud</code>.</td></tr>
-        <tr><td><code>vexa account</code></td><td>Your account id. With a node: balance, deposits and recent sessions.</td></tr>
-        <tr><td><code>vexa quote &lt;seconds&gt;</code></td><td>What that many seconds cost.</td></tr>
-        <tr><td><code>vexa receipts</code></td><td>Every receipt on this machine, newest first. Add <code>--json</code> for scripts.</td></tr>
-        <tr><td><code>vexa verify &lt;file&gt;</code></td><td>Checks a receipt's signature. Any edit to any field breaks it.</td></tr>
-        <tr><td><code>vexa whoami</code></td><td>Your key's id and public key.</td></tr>
+        <tr><td><code>excelsior run -- &lt;cmd&gt;</code></td><td>Runs the command, meters it by the second, stops it when the budget runs out, signs a receipt. Takes <code>--budget</code>, <code>--worker</code>, <code>--cloud</code>.</td></tr>
+        <tr><td><code>excelsior account</code></td><td>Your account id. With a node: balance, deposits and recent sessions.</td></tr>
+        <tr><td><code>excelsior quote &lt;seconds&gt;</code></td><td>What that many seconds cost.</td></tr>
+        <tr><td><code>excelsior receipts</code></td><td>Every receipt on this machine, newest first. Add <code>--json</code> for scripts.</td></tr>
+        <tr><td><code>excelsior verify &lt;file&gt;</code></td><td>Checks a receipt's signature. Any edit to any field breaks it.</td></tr>
+        <tr><td><code>excelsior whoami</code></td><td>Your key's id and public key.</td></tr>
       </table>
       <p><code>run</code> exits with the command's own exit code, or 124 when the budget ran out.</p>
     </section>
 
     <section id="receipts">
       <h2>Receipts</h2>
-      <p>Every session ends in a JSON receipt saved under <code>~/.vexa/receipts/</code>.</p>
+      <p>Every session ends in a JSON receipt saved under <code>~/.excelsior/receipts/</code>.</p>
 <pre><code>{
   "session": "0x7f3a…c21e",
   "worker": "python",
@@ -224,19 +224,19 @@ export VEXA_CLOUD=https://api.vexa.example</code></pre>
 
     <section id="sdk">
       <h2>SDK</h2>
-<pre><code>import vexa from "vexa";
+<pre><code>import excelsior from "excelsior";
 
-const session = await vexa.open({ worker: "python", seconds: 600, cloud: "https://api.vexa.example" });
+const session = await excelsior.open({ worker: "python", seconds: 600, cloud: "https://api.excelsior.example" });
 const out = await session.exec("python main.py");   <span class="c">// { code, stdout, stderr }</span>
 const receipt = await session.stop();
 
-vexa.verifyReceipt(receipt);                    <span class="c">// { ok: true }</span></code></pre>
+excelsior.verifyReceipt(receipt);                    <span class="c">// { ok: true }</span></code></pre>
       <p><code>open</code> takes <code>budget</code> or <code>seconds</code>, plus an <code>onTick</code> callback. Leave out <code>cloud</code> to run locally.</p>
     </section>
 
     <section id="api">
       <h2>HTTP API</h2>
-      <p>Base URL <code>https://api.vexa.example</code>. The CLI and SDK sign requests for you.</p>
+      <p>Base URL <code>https://api.excelsior.example</code>. The CLI and SDK sign requests for you.</p>
       <table>
         <tr><th>Endpoint</th><th>Returns</th></tr>
         <tr><td><code>GET /v1/node</code></td><td>Node id, rate, workers, deposit details. Public.</td></tr>
@@ -246,14 +246,14 @@ vexa.verifyReceipt(receipt);                    <span class="c">// { ok: true }<
         <tr><td><code>POST /v1/sessions/:id/stop</code></td><td>Closes, settles, returns the signed receipt.</td></tr>
         <tr><td><code>GET /v1/receipts/:id</code></td><td>A closed session's receipt. Public.</td></tr>
       </table>
-      <p>Signed requests carry <code>x-vexa-key</code>, <code>x-vexa-ts</code>, <code>x-vexa-nonce</code> and <code>x-vexa-sig</code>, an ed25519 signature over <code>METHOD\nPATH\nTS\nNONCE\nsha256(body)</code>. Requests older than 60 seconds or with a reused nonce are refused.</p>
+      <p>Signed requests carry <code>x-excelsior-key</code>, <code>x-excelsior-ts</code>, <code>x-excelsior-nonce</code> and <code>x-excelsior-sig</code>, an ed25519 signature over <code>METHOD\nPATH\nTS\nNONCE\nsha256(body)</code>. Requests older than 60 seconds or with a reused nonce are refused.</p>
     </section>
   </main>
 </div>
 
 <footer><div class="wrap">
-  <span>VEXA · per-second compute for agents</span>
-  <nav><a href="/">Home</a><a href="/fund">Fund</a><a href="https://www.npmjs.com/package/vexa" target="_blank" rel="noopener">npm</a><a href="https://github.com/vexalabs/vexa" target="_blank" rel="noopener">GitHub</a><a href="/" target="_blank" rel="noopener">X</a></nav>
+  <span>Excelsior · per-second compute for agents</span>
+  <nav><a href="/">Home</a><a href="/fund">Fund</a><a href="https://www.npmjs.com/package/excelsior" target="_blank" rel="noopener">npm</a><a href="https://github.com/excelsiorlabs/excelsior" target="_blank" rel="noopener">GitHub</a><a href="/" target="_blank" rel="noopener">X</a></nav>
 </div></footer>
 
 <script>

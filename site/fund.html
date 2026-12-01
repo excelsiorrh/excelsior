@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>VEXA · fund your account</title><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>Excelsior · fund your account</title><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#030405;--panel:rgba(22,24,26,.72);--fg:#f4f4f5;--dim:#8a8d91;--line:rgba(255,255,255,.11);--sig:#8fe3d8;--warm:#f0b48c;--bad:#f0a08c;--sans:"Inter Tight",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
@@ -23,9 +23,9 @@ input{width:100%;background:rgba(0,0,0,.35);border:1px solid var(--line);border-
 @media (max-width:520px){.kv{grid-template-columns:1fr}}
 </style></head><body>
 <div class="wrap">
-<header><a class="logo" href="/"><img src="/img/logo-64.png" srcset="/img/logo-64.png 1x, /img/logo-128.png 2x" alt="">vexa</a></header>
+<header><a class="logo" href="/"><img src="/img/logo-64.png" srcset="/img/logo-64.png 1x, /img/logo-128.png 2x" alt="">excelsior</a></header>
 <h1>Fund your account</h1>
-<p class="lead">Your VEXA account is the key on your machine. Pay into it from any wallet and the node credits it once the deposit is confirmed.</p>
+<p class="lead">Your Excelsior account is the key on your machine. Pay into it from any wallet and the node credits it once the deposit is confirmed.</p>
 
 <section class="card" id="closed" hidden>
   <p style="margin:0">Deposits open as soon as the vault contract is live. Until then a node operator can credit your account directly.</p>
@@ -34,8 +34,8 @@ input{width:100%;background:rgba(0,0,0,.35);border:1px solid var(--line);border-
 <section class="card" id="open" hidden>
   <div class="kv" id="info"></div>
   <form id="f" style="margin-top:6px">
-    <label for="acc">VEXA account</label>
-    <input id="acc" placeholder="0x… (run: vexa account)" spellcheck="false" autocomplete="off" required>
+    <label for="acc">Excelsior account</label>
+    <input id="acc" placeholder="0x… (run: excelsior account)" spellcheck="false" autocomplete="off" required>
     <label for="amt">Amount</label>
     <input id="amt" inputmode="decimal" placeholder="5.00" required>
     <div class="row"><button class="btn" type="button" id="connect">Connect wallet</button><button class="btn" id="go" disabled>Deposit</button></div>
@@ -45,9 +45,9 @@ input{width:100%;background:rgba(0,0,0,.35);border:1px solid var(--line);border-
 
 <section class="card">
   <ol class="steps">
-    <li>Get your account id: <code>vexa account</code></li>
+    <li>Get your account id: <code>excelsior account</code></li>
     <li>Deposit here. Your wallet asks twice: approve the amount, then deposit.</li>
-    <li>Check it landed: <code>vexa account --cloud &lt;node&gt;</code></li>
+    <li>Check it landed: <code>excelsior account --cloud &lt;node&gt;</code></li>
   </ol>
   <p style="color:var(--dim);font-size:12.5px;margin:14px 0 0">Deposits pay for compute on this node and are not withdrawable back to your wallet. Unused session budget always returns to your balance.</p>
 </section>
@@ -71,7 +71,7 @@ fetch("/api/cloud").then(r=>r.json()).then(async c=>{C=c;if(!c.vault){$("closed"
 });
 $("connect").onclick=async()=>{try{[me]=await eth("eth_requestAccounts",[]);await chain();const b=await bal();$("connect").textContent=me.slice(0,6)+"…"+me.slice(-4);$("go").disabled=false;say(`Connected. You hold ${fmt(b)} ${C.currency}.`,true)}catch(e){say(e.message||String(e),false)}};
 $("f").onsubmit=async(e)=>{e.preventDefault();const b=$("go");
-  try{const acc=$("acc").value.trim().toLowerCase();if(!/^0x[0-9a-f]{40}$/.test(acc))throw new Error("The account is 0x followed by 40 hex characters. Run vexa account.");
+  try{const acc=$("acc").value.trim().toLowerCase();if(!/^0x[0-9a-f]{40}$/.test(acc))throw new Error("The account is 0x followed by 40 hex characters. Run excelsior account.");
     const n=units($("amt").value);await chain();const have=await bal();if(have<n)throw new Error(`You hold ${fmt(have)} ${C.currency}, less than ${fmt(n)}.`);
     b.disabled=true;
     const allow=BigInt(await eth("eth_call",[{to:C.token,data:"0xdd62ed3e"+pad(me)+pad(C.vault)},"latest"]));

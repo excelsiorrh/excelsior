@@ -1,4 +1,4 @@
-// vexa.example: serves web/ (the landing page), /studio (owner panel) and the token API.
+// excelsior.example: serves web/ (the landing page), /studio (owner panel) and the token API.
 //   GET  /api/token                  public: the CA once set, dead-address balance, finished burns
 //   *    /api/studio/*               owner only (x-studio-key): token, buyback wallet, buyback and burn, supply burn
 // The studio key is generated on first start in data/burn/secrets.json (0600), or STUDIO_KEY in the environment.
@@ -14,10 +14,10 @@ const ROOT = path.resolve(fileURLToPath(new URL("../web/", import.meta.url)));
 const STUDIO = fileURLToPath(new URL("./studio.html", import.meta.url)), FUND = fileURLToPath(new URL("./fund.html", import.meta.url));
 const DEPLOY = fileURLToPath(new URL("./deploy.html", import.meta.url)), VAULT = fileURLToPath(new URL("./vault.json", import.meta.url));
 // what /fund needs to take a deposit; the vault is unset until the contract is deployed
-const CLOUD = { vault: process.env.VEXA_VAULT || null, token: process.env.VEXA_TOKEN || "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
-  currency: process.env.VEXA_CURRENCY || "USDG", chainId: Number(process.env.VEXA_CHAIN_ID || 4663), chainName: process.env.VEXA_CHAIN_NAME || "Robinhood Chain",
-  rpc: process.env.VEXA_CHAIN_PUBLIC_RPC || "https://rpc.mainnet.chain.robinhood.com", explorer: process.env.VEXA_EXPLORER || "https://explorer.mainnet.chain.robinhood.com",
-  confirmations: Number(process.env.VEXA_CONFIRMATIONS || 3), node: process.env.VEXA_NODE_URL || null, x: process.env.VEXA_X || null };
+const CLOUD = { vault: process.env.EXCELSIOR_VAULT || null, token: process.env.EXCELSIOR_TOKEN || "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+  currency: process.env.EXCELSIOR_CURRENCY || "USDG", chainId: Number(process.env.EXCELSIOR_CHAIN_ID || 4663), chainName: process.env.EXCELSIOR_CHAIN_NAME || "Robinhood Chain",
+  rpc: process.env.EXCELSIOR_CHAIN_PUBLIC_RPC || "https://rpc.mainnet.chain.robinhood.com", explorer: process.env.EXCELSIOR_EXPLORER || "https://explorer.mainnet.chain.robinhood.com",
+  confirmations: Number(process.env.EXCELSIOR_CONFIRMATIONS || 3), node: process.env.EXCELSIOR_NODE_URL || null, x: process.env.EXCELSIOR_X || null };
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg",
   ".webp": "image/webp", ".svg": "image/svg+xml", ".ico": "image/x-icon", ".mp4": "video/mp4", ".webm": "video/webm", ".txt": "text/plain; charset=utf-8" };
 
@@ -89,4 +89,4 @@ http.createServer(async (req, res) => {
     if (res.headersSent) return res.end();
     send(res, e.status || 400, { error: e.shortMessage || e.message });
   }
-}).listen(PORT, HOST, () => console.log(`vexa.example site on http://${HOST}:${PORT}`));
+}).listen(PORT, HOST, () => console.log(`excelsior.example site on http://${HOST}:${PORT}`));

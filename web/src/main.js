@@ -1,4 +1,4 @@
-// VEXA landing: one fixed stage, three sections switched by scroll (wheel / touch / keys / the scroll button).
+// Excelsior landing: one fixed stage, three sections switched by scroll (wheel / touch / keys / the scroll button).
 // The robot is our own Blender model (blender/robot.py -> models/robot.glb) rendered live with three.js, so the head can track the
 // cursor, the camera can fly between section poses and the face screen can switch between eyes, a blink and a quote glyph.
 import * as THREE from "three";
@@ -263,13 +263,15 @@ $("#annx").addEventListener("click", () => document.body.classList.add("noann"))
 secs.forEach((sec) => [...sec.children].forEach((el, k) => { el.classList.add("rv"); el.style.transitionDelay = `${k * 70}ms`; }));
 
 /* ---------- hero: prompt typing ---------- */
-const PROMPTS = ["vexa run --budget 2.00 -- python scraper.py", "vexa run --worker node --cloud -- node build.js", "vexa quote 600", "vexa verify 0x7f3a…c21e", "vexa account --cloud"];
+const PROMPTS = ["excelsior run --budget 2.00 -- python scraper.py", "excelsior run --worker node --cloud -- node build.js", "excelsior quote 600", "excelsior verify 0x7f3a…c21e", "excelsior account --cloud"];
 (async function typeLoop() {
   // the box is never empty: the old command fades, the new one types in, the next one waits underneath
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), el = $("#ptext");
   let i = 0;
   for (;;) {
-    const t = PROMPTS[i % PROMPTS.length]; $("#pnext").textContent = PROMPTS[(i + 1) % PROMPTS.length];
+    // non-breaking hyphens, so a flag like --budget never splits across two lines
+    const nb = (x) => x.replace(/-/g, "‑");
+    const t = nb(PROMPTS[i % PROMPTS.length]); $("#pnext").textContent = nb(PROMPTS[(i + 1) % PROMPTS.length]);
     el.style.opacity = 1;
     for (let k = 1; k <= t.length; k++) { el.textContent = t.slice(0, k); await sleep(reduce ? 0 : 24 + Math.random() * 26); }
     await sleep(2800);
@@ -278,7 +280,7 @@ const PROMPTS = ["vexa run --budget 2.00 -- python scraper.py", "vexa run --work
   }
 })();
 
-// X link: set from /api/cloud (VEXA_X on the server); the icon stays visible meanwhile
+// X link: set from /api/cloud (EXCELSIOR_X on the server); the icon stays visible meanwhile
 fetch("/api/cloud").then((r) => (r.ok ? r.json() : null)).then((c) => { if (c?.x) $$("#xlink, #footx").forEach((a) => { a.href = c.x; a.hidden = false; }); }).catch(() => {});
 
 /* ---------- how it works: sliding tabs ---------- */
@@ -289,8 +291,8 @@ const TABS = [
   ["Local mode", "YOUR MACHINE", "Without --cloud the command runs on your own machine. Seconds are metered and signed, and no money moves."],
   ["Budget cap", "SAFETY", "When a session's budget runs out the sandbox is destroyed and the command exits with code 124."],
   ["Idle timeout", "SAFETY", "A sandbox nobody uses closes after 5 minutes, and the rest of its budget goes back to your balance."],
-  ["CLI", "vexa", "run, quote, receipts, verify, account and whoami. Every run exits with the command's own exit code."],
-  ["SDK", "npm install vexa", "open, exec and stop: a metered session in four lines from any Node 18 script or agent."],
+  ["CLI", "excelsior", "run, quote, receipts, verify, account and whoami. Every run exits with the command's own exit code."],
+  ["SDK", "npm install excelsior", "open, exec and stop: a metered session in four lines from any Node 18 script or agent."],
 ];
 const track = $("#track");
 const tabEls = TABS.map(([t], i) => { const d = document.createElement("div"); d.innerHTML = `<span class="n">${String(i + 1).padStart(2, "0")}</span><span class="t">${t.toUpperCase()}</span>`; track.appendChild(d); return d; });
@@ -308,7 +310,7 @@ setInterval(() => { if (idOf(cur) !== "product") return; tab = (tab + 1) % TABS.
 (async function cliLoop() {
   const el = $("#cli"), wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const meter = (n) => { const f = Math.round(n / 412 * 12); return `<span class="warm">⧗</span> ${n >= 412 ? "metered " : "metering"}  ${String(n).padStart(3, " ")}s  <span class="ok">${"█".repeat(f)}</span><span class="dim">${"░".repeat(12 - f)}</span>  ${(n * .0004).toFixed(4)} USDG`; };
-  const cmd = "vexa run --budget 2.00 -- python scraper.py";
+  const cmd = "excelsior run --budget 2.00 -- python scraper.py";
   for (;;) {
     if (idOf(cur) !== "product") { await wait(400); continue; }
     let out = [];
@@ -317,7 +319,7 @@ setInterval(() => { if (idOf(cur) !== "product") return; tab = (tab + 1) % TABS.
     for (const l of [`<span class="ok">✓</span> session opened   <span class="dim">0x7f3a…c21e</span>`, `  rate 0.0004 USDG/s · budget 2.00 USDG · worker python`]) { out.push(l); el.innerHTML = out.join("\n"); await wait(380); }
     for (let n = 0; n <= 412; n += 6) { el.innerHTML = [...out, meter(Math.min(n, 412))].join("\n"); await wait(18); }
     out.push(meter(412));
-    for (const l of [`<span class="ok">✓</span> receipt signed   <span class="dim">~/.vexa/receipts/0x7f3a….json</span>`, `<span class="ok">✓</span> settled <span class="warm">0.1648 USDG</span> · refund 1.8352 USDG`]) { out.push(l); el.innerHTML = out.join("\n"); await wait(420); }
+    for (const l of [`<span class="ok">✓</span> receipt signed   <span class="dim">~/.excelsior/receipts/0x7f3a….json</span>`, `<span class="ok">✓</span> settled <span class="warm">0.1648 USDG</span> · refund 1.8352 USDG`]) { out.push(l); el.innerHTML = out.join("\n"); await wait(420); }
     el.innerHTML = out.join("\n") + `\n<span class="p">$</span> <span class="cur"></span>`; await wait(3800);
   }
 })();
@@ -335,13 +337,13 @@ function scramble(el) {
 }
 function scrambleAll() { $$(`.sec.on [data-scramble]`).forEach((el, i) => setTimeout(() => scramble(el), i * 160)); }
 
-/* ---------- protocol: what VEXA provides ---------- */
+/* ---------- protocol: what Excelsior provides ---------- */
 const FEATS = [
-  { name: "Signed receipts", role: "ED25519 · EVERY SESSION", q: "Every session ends in a receipt: seconds, cost and a hash of the output, signed by the node that ran it.", small: "Any edit to any field breaks the signature.", tryt: "Check one yourself: vexa verify <receipt>" },
+  { name: "Signed receipts", role: "ED25519 · EVERY SESSION", q: "Every session ends in a receipt: seconds, cost and a hash of the output, signed by the node that ran it.", small: "Any edit to any field breaks the signature.", tryt: "Check one yourself: excelsior verify <receipt>" },
   { name: "Deposit vault", role: "USDG · ROBINHOOD CHAIN", q: "Deposit once into the vault. Each session holds its budget and gives back what it did not use.", small: "The node credits a deposit once, after 3 confirmations, keyed by transaction and log.", tryt: "Fund an account at /fund" },
   { name: "Locked-down sandboxes", role: "SHELL · PYTHON · NODE", q: "Strangers' code runs in its own container: no network, read-only root, 512 MB, 1 CPU.", small: "When the budget runs out the sandbox is destroyed. Idle ones close after 5 minutes.", tryt: "Pick a worker with --worker" },
-  { name: "One-file SDK", role: "CLI · SDK · NO DEPENDENCIES", q: "Open a session, exec commands, stop it for a receipt. Four calls from any agent.", small: "Works from Claude, Cursor or any script that can run Node 18.", tryt: "npm install vexa" },
-  { name: "No account", role: "YOUR KEY IS THE LOGIN", q: "No API key, no sign-up. The key on your machine signs every request.", small: "Requests older than 60 seconds or with a reused nonce are refused.", tryt: "See your id: vexa whoami" },
+  { name: "One-file SDK", role: "CLI · SDK · NO DEPENDENCIES", q: "Open a session, exec commands, stop it for a receipt. Four calls from any agent.", small: "Works from Claude, Cursor or any script that can run Node 18.", tryt: "npm install excelsior" },
+  { name: "No account", role: "YOUR KEY IS THE LOGIN", q: "No API key, no sign-up. The key on your machine signs every request.", small: "Requests older than 60 seconds or with a reused nonce are refused.", tryt: "See your id: excelsior whoami" },
 ];
 let rv = 0;
 function paintReview(swap) {

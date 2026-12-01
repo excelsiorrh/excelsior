@@ -1,4 +1,4 @@
-// Watches a VexaVault on chain and credits each Deposit to the ledger, once, after N confirmations.
+// Watches a ExcelsiorVault on chain and credits each Deposit to the ledger, once, after N confirmations.
 // Plain JSON-RPC (eth_blockNumber, eth_getLogs), no web3 library.
 // keccak256("Deposit(bytes20,address,uint256)"), checked against the compiled contract in contracts/test
 export const DEPOSIT_TOPIC = "0x6c362c23daa171c50a02f9217f2c1a49915ed78f671d2114ecb1896fc7462fa1";

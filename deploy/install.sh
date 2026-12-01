@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Sets up a VEXA Cloud node on a fresh Ubuntu 22.04/24.04 server that runs nothing else.
+# Sets up a Excelsior Cloud node on a fresh Ubuntu 22.04/24.04 server that runs nothing else.
 # Run as root:  DOMAIN=api.example.com bash deploy/install.sh
 # Strangers' code will run on this machine (inside locked-down containers). Do not use a server that hosts other sites.
 set -euo pipefail
-: "${DOMAIN:?set DOMAIN to the hostname that points at this server, e.g. DOMAIN=api.vexa.cloud}"
-REPO_DIR=/opt/vexa
+: "${DOMAIN:?set DOMAIN to the hostname that points at this server, e.g. DOMAIN=api.excelsior.cloud}"
+REPO_DIR=/opt/excelsior
 export DEBIAN_FRONTEND=noninteractive
 
 apt-get update -y
@@ -32,24 +32,24 @@ if ! command -v caddy >/dev/null; then
 fi
 
 # Service user: may talk to Docker, nothing else
-id vexa >/dev/null 2>&1 || useradd --system --home /var/lib/vexa --create-home --shell /usr/sbin/nologin vexa
-usermod -aG docker vexa
+id excelsior >/dev/null 2>&1 || useradd --system --home /var/lib/excelsior --create-home --shell /usr/sbin/nologin excelsior
+usermod -aG docker excelsior
 
-[ -d "$REPO_DIR/.git" ] || git clone https://github.com/vexalabs/vexa.git "$REPO_DIR"
+[ -d "$REPO_DIR/.git" ] || git clone https://github.com/excelsiorlabs/excelsior.git "$REPO_DIR"
 git -C "$REPO_DIR" pull --ff-only
 
 for img in alpine:3.20 python:3.12-slim node:22-slim; do docker pull -q "$img"; done
 
-install -m 0644 "$REPO_DIR/deploy/vexa.service" /etc/systemd/system/vexa.service
+install -m 0644 "$REPO_DIR/deploy/excelsior.service" /etc/systemd/system/excelsior.service
 sed "s/{DOMAIN}/$DOMAIN/" "$REPO_DIR/deploy/Caddyfile" > /etc/caddy/Caddyfile
 
 ufw allow OpenSSH && ufw allow 80/tcp && ufw allow 443/tcp && ufw --force enable
 
 systemctl daemon-reload
-systemctl enable --now vexa
+systemctl enable --now excelsior
 systemctl reload caddy || systemctl restart caddy
 
 sleep 2
 curl -fsS http://127.0.0.1:8787/v1/node && echo
-echo "Done. Public API: https://$DOMAIN  (logs: journalctl -u vexa -f)"
-echo "Fund an account: sudo -u vexa VEXA_DATA=/var/lib/vexa node $REPO_DIR/server/main.js credit <account> <USDC>"
+echo "Done. Public API: https://$DOMAIN  (logs: journalctl -u excelsior -f)"
+echo "Fund an account: sudo -u excelsior EXCELSIOR_DATA=/var/lib/excelsior node $REPO_DIR/server/main.js credit <account> <USDC>"

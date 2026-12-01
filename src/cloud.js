@@ -1,15 +1,15 @@
-// VEXA Cloud client: every request is signed with your local ed25519 key (~/.vexa/node.key).
+// Excelsior Cloud client: every request is signed with your local ed25519 key (~/.excelsior/node.key).
 // That key is your account; there are no API keys. Fund it by giving the node operator your account id.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { nodeKey, home, verifyReceipt } from "./receipt.js";
 import { signRequest } from "./auth.js";
 
-// Used only when you pass a bare --cloud: the public node at vexa.example. Pass --cloud <url> for any other node.
-export const DEFAULT_CLOUD = "https://api.vexa.example";
+// Used only when you pass a bare --cloud: the public node at excelsior.example. Pass --cloud <url> for any other node.
+export const DEFAULT_CLOUD = "https://api.excelsior.example";
 
-export function client(url = process.env.VEXA_CLOUD, { dir = home() } = {}) {
-  if (!url) throw new Error("no cloud node given: pass --cloud <url> or set VEXA_CLOUD");
+export function client(url = process.env.EXCELSIOR_CLOUD, { dir = home() } = {}) {
+  if (!url) throw new Error("no cloud node given: pass --cloud <url> or set EXCELSIOR_CLOUD");
   const u = new URL(url);
   const local = ["localhost", "127.0.0.1", "[::1]"].includes(u.hostname);
   if (u.protocol !== "https:" && !(u.protocol === "http:" && local)) throw new Error("cloud nodes must use https (plain http is allowed for localhost only)");

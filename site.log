@@ -1,0 +1,5 @@
+
+> excelsior@0.2.1 site
+> node site/server.mjs
+
+excelsior.example site on http://127.0.0.1:7000

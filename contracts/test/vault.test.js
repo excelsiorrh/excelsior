@@ -1,13 +1,13 @@
 const { expect } = require("chai");
 const { ethers } = require("hardhat");
 
-describe("VexaVault", () => {
+describe("ExcelsiorVault", () => {
   let usd, vault, owner, alice, bob;
   const ACC = "0xf49faf2199d49a6f09a59a00201aaaa1990b4a44";
   beforeEach(async () => {
     [owner, alice, bob] = await ethers.getSigners();
     usd = await (await ethers.getContractFactory("TestUSD")).deploy();
-    vault = await (await ethers.getContractFactory("VexaVault")).deploy(await usd.getAddress(), owner.address);
+    vault = await (await ethers.getContractFactory("ExcelsiorVault")).deploy(await usd.getAddress(), owner.address);
     await usd.mint(alice.address, 10_000_000n); // 10.00
   });
 

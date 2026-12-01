@@ -1,4 +1,4 @@
-# Original toy robot for the VEXA landing, v2 (more detail + Cycles-baked ambient occlusion in vertex colours).
+# Original toy robot for the Excelsior landing, v2 (more detail + Cycles-baked ambient occlusion in vertex colours).
 # Run: blender -b -P robot.py -- <out.glb>
 # Named nodes the web animates: Robot (root), Head (neck pivot), Bezel (front-projected UVs), Screen (UV 0..1), ArmL/ArmR, LegL/LegR.
 import bpy, bmesh, sys, math

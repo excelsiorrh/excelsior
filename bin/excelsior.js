@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// vexa: wrap any command, meter it by the second, get a signed receipt.
+// excelsior: wrap any command, meter it by the second, get a signed receipt.
 import { readFileSync } from "node:fs";
 import { basename } from "node:path";
 import { open, quote, receipts, verifyReceipt, whoami, cloud, DEFAULT_RATE, DEFAULT_CLOUD } from "../src/index.js";
@@ -11,29 +11,29 @@ const dim = c("90"), ok = c("36"), warm = c("33"), bold = c("1"), red = c("31");
 const short = (h) => h.slice(0, 6) + "…" + h.slice(-4);
 const err = (...a) => process.stderr.write(a.join(" ") + "\n");
 
-const HELP = `${bold("vexa")} ${pkg.version} · per-second compute with signed receipts
+const HELP = `${bold("excelsior")} ${pkg.version} · per-second compute with signed receipts
 
 ${bold("Usage")}
-  vexa run [--budget 2.00] [--rate ${DEFAULT_RATE}] [--worker name] -- <command> [args...]
-  vexa run --cloud [url] [--budget 0.24] [--worker shell|python|node] -- <command> [args...]
-  vexa account [--cloud [url]]
-  vexa quote <seconds> [--rate ${DEFAULT_RATE}]
-  vexa receipts [--json]
-  vexa verify <receipt.json | session id>
-  vexa whoami
+  excelsior run [--budget 2.00] [--rate ${DEFAULT_RATE}] [--worker name] -- <command> [args...]
+  excelsior run --cloud [url] [--budget 0.24] [--worker shell|python|node] -- <command> [args...]
+  excelsior account [--cloud [url]]
+  excelsior quote <seconds> [--rate ${DEFAULT_RATE}]
+  excelsior receipts [--json]
+  excelsior verify <receipt.json | session id>
+  excelsior whoami
 
 ${bold("Examples")}
-  vexa run --budget 2.00 -- python scraper.py
-  vexa run --budget 0.01 -- sleep 60        ${dim("# stopped at 25 s when the budget runs out")}
-  vexa verify ~/.vexa/receipts/0x….json
+  excelsior run --budget 2.00 -- python scraper.py
+  excelsior run --budget 0.01 -- sleep 60        ${dim("# stopped at 25 s when the budget runs out")}
+  excelsior verify ~/.excelsior/receipts/0x….json
 
 Money is in USDG, billed per started second.
 Local mode (default): your machine is the worker, receipts are signed by a
 local key and no funds move (settlement: simulated).
-Cloud mode (--cloud, --cloud <url> or VEXA_CLOUD; bare --cloud uses\n${DEFAULT_CLOUD}): the command runs in a sandbox
-on a VEXA node, paid from your balance there (settlement: ledger). Your
-account is your local key; \`vexa account\` prints its id for funding.
-State lives in ~/.vexa (VEXA_HOME).`;
+Cloud mode (--cloud, --cloud <url> or EXCELSIOR_CLOUD; bare --cloud uses\n${DEFAULT_CLOUD}): the command runs in a sandbox
+on a Excelsior node, paid from your balance there (settlement: ledger). Your
+account is your local key; \`excelsior account\` prints its id for funding.
+State lives in ~/.excelsior (EXCELSIOR_HOME).`;
 
 function flags(argv) {
   const f = {}, rest = [];
@@ -51,8 +51,8 @@ function flags(argv) {
 }
 
 async function run(f, cmd) {
-  if (!cmd.length) { err(red("✗"), "nothing to run. Put the command after --, e.g. vexa run -- python main.py"); return 2; }
-  const url = f.local ? null : (f.cloud ?? process.env.VEXA_CLOUD);
+  if (!cmd.length) { err(red("✗"), "nothing to run. Put the command after --, e.g. excelsior run -- python main.py"); return 2; }
+  const url = f.local ? null : (f.cloud ?? process.env.EXCELSIOR_CLOUD);
   if (url) return runCloud(f, cmd, url);
   const worker = f.worker || basename(cmd[0]);
   const bar = (n, max) => { const w = 12, k = Math.min(w, Math.round((n / max) * w)); return ok("█".repeat(k)) + dim("░".repeat(w - k)); };
@@ -100,7 +100,7 @@ async function runCloud(f, cmd, url) {
     s = await c.open({ worker, budget: f.budget ?? "0.24", onTick: (t) => { line = `${warm("⧗")} metering  ${String(t.seconds).padStart(4)}s  ${bar(t.seconds, t.max)}  ${t.cost}`; draw(); } });
   } catch (e) {
     err(red("✗"), e.message);
-    if (e.status === 402) err(dim(`  fund your account first: vexa account --cloud ${c.url}`));
+    if (e.status === 402) err(dim(`  fund your account first: excelsior account --cloud ${c.url}`));
     return e.status === 402 ? 3 : 1;
   }
   err(`${ok("✓")} session opened   ${dim(short(s.id))}  ${dim(c.url)}`);
@@ -141,7 +141,7 @@ async function main() {
 
   if (cmd === "quote") {
     const n = Number(rest[0]);
-    if (!Number.isInteger(n) || n < 1) { err(red("✗"), "give a whole number of seconds, e.g. vexa quote 600"); return 2; }
+    if (!Number.isInteger(n) || n < 1) { err(red("✗"), "give a whole number of seconds, e.g. excelsior quote 600"); return 2; }
     console.log(`${n}s at ${f.rate ?? DEFAULT_RATE} USDG/s = ${quote(n, f.rate ?? DEFAULT_RATE)} USDG`);
     return 0;
   }
@@ -149,7 +149,7 @@ async function main() {
   if (cmd === "receipts") {
     const list = receipts();
     if (f.json) { console.log(JSON.stringify(list, null, 2)); return 0; }
-    if (!list.length) { console.log("No receipts yet. Run something: vexa run -- echo hello"); return 0; }
+    if (!list.length) { console.log("No receipts yet. Run something: excelsior run -- echo hello"); return 0; }
     for (const r of list)
       console.log(`${dim(r.closed.slice(0, 19).replace("T", " "))}  ${short(r.session)}  ${String(r.seconds).padStart(5)}s  ${r.paid.padStart(14)}  ${r.worker}${r.status === "completed" ? "" : "  " + red(r.status)}`);
     return 0;
@@ -166,9 +166,9 @@ async function main() {
   }
 
   if (cmd === "account") {
-    const url = f.cloud ?? process.env.VEXA_CLOUD;
+    const url = f.cloud ?? process.env.EXCELSIOR_CLOUD;
     const w = whoami();
-    if (!url) { console.log(`account ${w.id}\n${dim("add --cloud to see your balance on the VEXA node")}`); return 0; }
+    if (!url) { console.log(`account ${w.id}\n${dim("add --cloud to see your balance on the Excelsior node")}`); return 0; }
     const c = cloud(url);
     const [a, n] = await Promise.all([c.balance(), c.node()]);
     if (f.json) { console.log(JSON.stringify({ ...a, node: n }, null, 2)); return 0; }
@@ -186,7 +186,7 @@ async function main() {
     return 0;
   }
 
-  err(red("✗"), `unknown command "${cmd}". Run vexa --help`);
+  err(red("✗"), `unknown command "${cmd}". Run excelsior --help`);
   return 2;
 }
 

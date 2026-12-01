@@ -152,7 +152,7 @@ body:not([data-s="intro"]) { --top: 0px; } body:not([data-s="intro"]) .announce 
 }
 @media (max-width: 860px) { .hsub { display: none; } .prompt { top: calc(var(--top) + var(--navh) + 6vh); } .rq { font-size: 19px; } }
 
-/* ================= VEXA content blocks ================= */
+/* ================= Excelsior content blocks ================= */
 /* hero CA pill (shown once the token is saved in /studio) */
 .ca { position: absolute; left: calc(var(--c2) + 1.6vw); bottom: calc(var(--bot) + 2.4vh); display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 4px 0 4px; border: 1px solid var(--line2); border-radius: 999px; background: rgba(10,9,16,.7); font: 400 11px var(--mono); }
 .ca[hidden] { display: none; }
@@ -342,8 +342,8 @@ body { color: var(--ink); }
 .prompt { width: min(27vw, 440px); }
 .prompt .q { border-color: #cfcfd4; }
 .pbox { border-color: #cfcfd4; min-height: calc(1.55em * 2 + 2.6vw); padding: 1.2vw 1.4vw; background: rgba(10,9,16,.55); }
-.pbox p { transition: opacity .25s; overflow-wrap: anywhere; color: #f2f1ec; }
-.pnext { margin: 1.1vw 1.4vw 0; color: #55545c; overflow-wrap: anywhere; }
+.pbox p { transition: opacity .25s; overflow-wrap: normal; color: #f2f1ec; }
+.pnext { margin: 1.1vw 1.4vw 0; color: #55545c; overflow-wrap: normal; }
 /* arrows: bigger, easy to hit */
 .arrows { gap: 18px; }
 .arrows button { width: clamp(64px, 5vw, 88px); height: clamp(40px, 3vw, 52px); display: grid; place-items: center; border: 1px solid var(--line2); border-radius: 3px 14px 3px 3px; transition: border-color .2s, opacity .2s; }

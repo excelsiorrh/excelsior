@@ -1,6 +1,6 @@
 // Request signing. Every API call is signed by the caller's ed25519 key; the key is the account, no API keys.
 //   message = METHOD \n PATH \n TS \n NONCE \n sha256(body)
-//   headers: x-vexa-key (spki, base64), x-vexa-ts (ms), x-vexa-nonce (hex), x-vexa-sig (base64)
+//   headers: x-excelsior-key (spki, base64), x-excelsior-ts (ms), x-excelsior-nonce (hex), x-excelsior-sig (base64)
 import { createPublicKey, verify, sign, createHash, randomBytes } from "node:crypto";
 import { nodeId } from "./receipt.js";
 
@@ -10,14 +10,14 @@ export const message = (method, path, ts, nonce, body) => [method.toUpperCase(),
 export function signRequest(key, method, path, body = "") {
   const ts = String(Date.now()), nonce = randomBytes(12).toString("hex");
   const sig = sign(null, Buffer.from(message(method, path, ts, nonce, body)), key.priv).toString("base64");
-  return { "x-vexa-key": key.pub, "x-vexa-ts": ts, "x-vexa-nonce": nonce, "x-vexa-sig": sig };
+  return { "x-excelsior-key": key.pub, "x-excelsior-ts": ts, "x-excelsior-nonce": nonce, "x-excelsior-sig": sig };
 }
 
 export function makeVerifier({ windowMs = 60_000 } = {}) {
   const seen = new Map(); // nonce -> expiry
   setInterval(() => { const now = Date.now(); for (const [k, t] of seen) if (t < now) seen.delete(k); }, windowMs).unref();
   return function check(req, body) {
-    const h = req.headers, pub = h["x-vexa-key"], ts = h["x-vexa-ts"], nonce = h["x-vexa-nonce"], sig = h["x-vexa-sig"];
+    const h = req.headers, pub = h["x-excelsior-key"], ts = h["x-excelsior-ts"], nonce = h["x-excelsior-nonce"], sig = h["x-excelsior-sig"];
     if (!pub || !ts || !nonce || !sig) return { error: "unsigned request" };
     if (!/^\d{10,16}$/.test(ts) || Math.abs(Date.now() - Number(ts)) > windowMs) return { error: "request timestamp is too old or in the future" };
     if (!/^[0-9a-f]{16,64}$/.test(nonce)) return { error: "bad nonce" };

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.24;
 
-/// @title VexaVault
-/// @notice Prepaid credit for a VEXA Cloud node. Anyone deposits a stablecoin for a VEXA account
-///         (the 20-byte id printed by `vexa account`); the node watches Deposit events and credits that
+/// @title ExcelsiorVault
+/// @notice Prepaid credit for a Excelsior Cloud node. Anyone deposits a stablecoin for a Excelsior account
+///         (the 20-byte id printed by `excelsior account`); the node watches Deposit events and credits that
 ///         account's balance. Deposits are payment for compute, not custody: they go to the node operator,
 ///         who can withdraw them. There is no on-chain refund path in this version.
 interface IERC20 {
@@ -11,7 +11,7 @@ interface IERC20 {
     function transfer(address to, uint256 amount) external returns (bool);
 }
 
-contract VexaVault {
+contract ExcelsiorVault {
     IERC20 public immutable token;
     address public owner;
     uint256 public totalDeposited;
@@ -31,7 +31,7 @@ contract VexaVault {
         emit OwnerChanged(address(0), owner_);
     }
 
-    /// @notice Pays `amount` of the token (approve this vault first) into the VEXA account `account`.
+    /// @notice Pays `amount` of the token (approve this vault first) into the Excelsior account `account`.
     function deposit(bytes20 account, uint256 amount) external {
         if (amount == 0) revert ZeroAmount();
         if (account == bytes20(0)) revert ZeroAccount();

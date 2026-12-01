@@ -1,6 +1,6 @@
-// VEXA SDK: open a metered session, exec commands in it, stop it to get a signed receipt.
+// Excelsior SDK: open a metered session, exec commands in it, stop it to get a signed receipt.
 //
-//   const session = await vexa.open({ worker: "python", seconds: 600 });
+//   const session = await excelsior.open({ worker: "python", seconds: 600 });
 //   const out = await session.exec("python main.py");
 //   const receipt = await session.stop();
 //
@@ -39,10 +39,10 @@ export function quote(seconds, rate = DEFAULT_RATE) {
   return fromMicro(BigInt(seconds) * toMicro(rate), 6);
 }
 
-// open({ cloud: "https://…" }) (or VEXA_CLOUD set) runs in a VEXA Cloud sandbox; otherwise local mode.
+// open({ cloud: "https://…" }) (or EXCELSIOR_CLOUD set) runs in a Excelsior Cloud sandbox; otherwise local mode.
 export async function open(opts = {}) {
   const url = opts.cloud === true ? undefined : opts.cloud;
-  if (opts.cloud || (process.env.VEXA_CLOUD && opts.cloud !== false)) return cloudClient(url, { dir: opts.dir }).open(opts);
+  if (opts.cloud || (process.env.EXCELSIOR_CLOUD && opts.cloud !== false)) return cloudClient(url, { dir: opts.dir }).open(opts);
   return openLocal(opts);
 }
 
@@ -100,7 +100,7 @@ async function openLocal({ worker = "local", seconds, budget, rate = DEFAULT_RAT
       return running;
     },
 
-    // Closes the session, signs the receipt and writes it to VEXA_HOME/receipts/<id>.json.
+    // Closes the session, signs the receipt and writes it to EXCELSIOR_HOME/receipts/<id>.json.
     async stop() {
       if (stopped) return stopped;
       if (running) await running.catch(() => {});

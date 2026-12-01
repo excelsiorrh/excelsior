@@ -1,4 +1,4 @@
-// VEXA robot for the Chronark-layout page (forked from main.js): one fixed stage, three sections switched by scroll (wheel / touch / keys / the scroll button).
+// Excelsior robot for the Chronark-layout page (forked from main.js): one fixed stage, three sections switched by scroll (wheel / touch / keys / the scroll button).
 // The robot is our own Blender model (blender/robot.py -> models/robot.glb) rendered live with three.js, so the head can track the
 // cursor, the camera can fly between section poses and the face screen can switch between eyes, a blink and a quote glyph.
 import * as THREE from "three";

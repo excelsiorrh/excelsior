@@ -1,4 +1,4 @@
-/* VEXA landing: content in a left and a right column, the live robot in the middle column the whole way down.
+/* Excelsior landing: content in a left and a right column, the live robot in the middle column the whole way down.
    Look: hairline rails, outlined boxes with corner brackets, gradient-edged title boxes, General Sans + IBM Plex Mono. */
 :root {
   --bg: #0a0910; --ink: #f2f2f3; --mute: #a3a3ab; --dim: #6c6c75; --line: rgba(255,255,255,.08); --line2: rgba(255,255,255,.15);

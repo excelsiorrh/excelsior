@@ -1,9 +1,9 @@
 {
-  "name": "vexa",
+  "name": "excelsior",
   "version": "0.2.1",
-  "description": "Per-second compute for agents: run any command locally or in a VEXA Cloud sandbox, pay for the seconds it ran, get a signed receipt.",
+  "description": "Per-second compute for agents: run any command locally or in a Excelsior Cloud sandbox, pay for the seconds it ran, get a signed receipt.",
   "type": "module",
-  "bin": { "vexa": "bin/vexa.js" },
+  "bin": { "excelsior": "bin/excelsior.js" },
   "exports": { ".": "./src/index.js" },
   "files": ["bin", "src", "README.md", "LICENSE"],
   "engines": { "node": ">=18.17" },

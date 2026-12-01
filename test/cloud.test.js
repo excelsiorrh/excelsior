@@ -10,7 +10,7 @@ import { nodeKey, verifyReceipt } from "../src/receipt.js";
 import { signRequest } from "../src/auth.js";
 import { cloud, toMicro } from "../src/index.js";
 
-const fresh = () => mkdtempSync(join(tmpdir(), "vexa-"));
+const fresh = () => mkdtempSync(join(tmpdir(), "excelsior-"));
 let app, url, ledger;
 
 async function start(runner, extra = {}) {
@@ -85,7 +85,7 @@ test("unsigned, tampered and replayed requests are refused", async () => {
   const h2 = signRequest(key, "POST", "/v1/sessions", '{"budget":"0.1"}');
   const r = await fetch(url + "/v1/sessions", { method: "POST", headers: { ...h2, "content-type": "application/json" }, body: '{"budget":"9"}' });
   assert.equal(r.status, 401, "body swapped after signing");
-  const old = { ...signRequest(key, "GET", "/v1/account"), "x-vexa-ts": String(Date.now() - 120_000) };
+  const old = { ...signRequest(key, "GET", "/v1/account"), "x-excelsior-ts": String(Date.now() - 120_000) };
   assert.equal((await fetch(url + "/v1/account", { headers: old })).status, 401, "stale");
 });
 
@@ -130,7 +130,7 @@ test("crash recovery refunds open sessions", async () => {
   assert.equal(JSON.parse(l.session("0x" + "b".repeat(64)).receipt).status, "interrupted");
 });
 
-test("docker sandbox is locked down", { skip: !process.env.VEXA_TEST_DOCKER && "set VEXA_TEST_DOCKER=1 to run" }, async () => {
+test("docker sandbox is locked down", { skip: !process.env.EXCELSIOR_TEST_DOCKER && "set EXCELSIOR_TEST_DOCKER=1 to run" }, async () => {
   const d = await start(dockerRunner());
   try {
     const c = cloud(d.url, { dir: fresh() });

@@ -1,10 +1,10 @@
 #!/bin/bash
-# Deploy VexaVault to Robinhood Chain and connect it to the vexa.example node in one go.
+# Deploy ExcelsiorVault to Robinhood Chain and connect it to the excelsior.example node in one go.
 # Run from your own machine: ./contracts/deploy-and-connect.sh
 # The deployer key is read without echo, kept only in this process, and never written to disk or sent to the server.
 set -euo pipefail
 cd "$(dirname "$0")"
-HOST="${VEXA_SSH:-root@203.194.113.116}"
+HOST="${EXCELSIOR_SSH:-root@203.194.113.116}"
 
 read -r -p "Owner address (who may withdraw, 0x…): " OWNER
 [[ "$OWNER" =~ ^0x[0-9a-fA-F]{40}$ ]] || { echo "That is not an address."; exit 2; }
@@ -16,12 +16,12 @@ trap 'unset DEPLOYER_KEY' EXIT
 echo "Deploying…"
 OUT=$(npx hardhat run scripts/deploy.js --network robinhood 2>&1) || { echo "$OUT" | grep -v -i key; exit 1; }
 unset DEPLOYER_KEY
-echo "$OUT" | grep VexaVault
-VAULT=$(echo "$OUT" | sed -nE 's/.*VEXA_VAULT=(0x[0-9a-fA-F]{40}).*/\1/p')
-FROM=$(echo "$OUT" | sed -nE 's/.*VEXA_VAULT_FROM=([0-9]+).*/\1/p')
+echo "$OUT" | grep ExcelsiorVault
+VAULT=$(echo "$OUT" | sed -nE 's/.*EXCELSIOR_VAULT=(0x[0-9a-fA-F]{40}).*/\1/p')
+FROM=$(echo "$OUT" | sed -nE 's/.*EXCELSIOR_VAULT_FROM=([0-9]+).*/\1/p')
 [ -n "$VAULT" ] && [ -n "$FROM" ] || { echo "Could not read the vault address from the deploy output."; exit 1; }
 
 echo "Connecting $VAULT (block $FROM) to the node…"
-ssh "$HOST" "/root/vexa-vault-connect.sh $VAULT $FROM"
+ssh "$HOST" "/root/excelsior-vault-connect.sh $VAULT $FROM"
 echo
-echo "Done. Deposits: https://vexa.example/fund"
+echo "Done. Deposits: https://excelsior.example/fund"
